@@ -13,7 +13,7 @@
   const toast = A.toast;
 
   // ---------- Image Generation Providers ----------
-  const { providers, generateImage, testConnection, nice } = window.PoseWearImageProviders;
+  const { providers, relayPresets = [], generateImage, testConnection, nice } = window.PoseWearImageProviders;
   const PROV = { ...providers };
   const localEngine = document.documentElement.dataset.localEngine;
   const localPreset = document.documentElement.dataset.localPreset === '1';
@@ -63,7 +63,30 @@
     ['ecom', '电商白底', 'e-commerce product-model photo, pure white background, even lighting, full body', '电商模特图，纯白背景，均匀布光，全身构图'],
     ['film', '胶片氛围', '35mm film photograph, warm tones, subtle grain, golden hour light', '35mm 胶片摄影，暖色调，轻微颗粒，黄金时刻光线'],
     ['anime', '动漫插画', 'high-quality anime illustration, clean line art, soft cel shading', '高质量动漫插画，干净线稿，柔和赛璐璐上色'],
+    ['magazine', '杂志画报', 'high-fashion editorial magazine photography, crisp studio lighting, refined color grading', '时尚杂志画报摄影，精致布光，高级调色质感'],
+    ['concept', '游戏原画', '2.5D stylized game concept art illustration, painterly brushwork, dramatic rim light, rich detail', '2.5D 游戏原画立绘，厚涂笔触，戏剧性轮廓光，精致细节'],
+    ['sheet', '角色三视图', 'character reference turnaround sheet on clean neutral backdrop showing front, side, and back views with consistent proportions and outfit details', '角色设定集三视图，纯色干净背景，同一角色的正面、侧面与背面展示，比例与服饰细节完全一致'],
+    ['manga', '黑白漫画', 'Japanese monochrome manga illustration, crisp ink linework, halftone screentones, dramatic contrast', '日式黑白漫画插画，利落墨线，经典网点纸质感，高反差光影'],
+    ['figurine', '3D 手办', 'collectible matte vinyl designer figurine render, soft studio global illumination, clean miniature scale', '3D 潮玩手办渲染，柔和全局光照，细腻哑光质感'],
+    ['cyber', '霓虹夜色', 'cinematic night street scene, cyan and magenta neon reflections on wet pavement, moody atmospheric depth', '赛博霓虹夜景，湿润街道霓虹倒影，电影级冷暖反差氛围'],
   ];
+
+  const SHOTS = {
+    auto: ['', ''],
+    closeup: ['tight close-up portrait framing focused on face and expression', '面部特写构图，聚焦五官与神态'],
+    half: ['medium close-up waist-up portrait framing', '半身肖像构图，腰部以上取景'],
+    cowboy: ['cowboy shot framed from mid-thigh up', '七分身构图，大腿中部以上取景'],
+    full: ['full-body framing showing head to shoes with clean headroom', '全身构图，完整呈现头顶至鞋履'],
+    lens85: ['85mm portrait lens perspective with creamy shallow depth of field', '85mm 人像镜头透视，奶油般浅景深虚化'],
+    lens35: ['35mm wide documentary lens capturing subject and surrounding environment', '35mm 纪实广角镜头，兼顾人物与环境层次'],
+    low: ['low-angle hero shot looking slightly upward for dynamic presence', '低机位仰拍视角，增强人物气场与修长比例'],
+    high: ['high-angle shot looking down from above with clear spatial depth', '高机位俯拍视角，强化画面空间纵深'],
+  };
+
+  const DEFAULT_NEG = {
+    en: 'malformed hands, extra fingers, fused limbs, distorted anatomy, watermark, text, logo, blurry, low quality',
+    zh: '畸形手指、多余肢体、人体比例失真、水印、文字、边框、模糊、低画质',
+  };
 
   const ANG_EN = {
     正面: 'front view',
@@ -88,6 +111,7 @@
     char: LS('wbChar') || 'asia',
     charTxt: LS('wbCharTxt') || '',
     style: LS('wbStyle') || 'keep',
+    shot: LS('wbShot') || 'auto',
     bm: LS('wbBm') || 'each',
     pl: LS('wbPl') || 'en',
     keepBg: LS('wbKeepBg') ?? true,
@@ -102,17 +126,20 @@
   const g0 = LS('wbSel') || {};
   const savedDraft = LS('wbDraft');
   if (savedDraft) {
-    $('#wbExtra').value = savedDraft.extra;
+    $('#wbExtra').value = savedDraft.extra || '';
+    if ($('#wbNeg')) $('#wbNeg').value = savedDraft.neg || '';
     $('#wbN').value = savedDraft.count;
     $('#wbAR').value = savedDraft.ratio;
     W.dirty = savedDraft.prompt != null;
     if (W.dirty) $('#wbPrompt').value = savedDraft.prompt;
   }
+  if ($('#wbShot') && Object.hasOwn(SHOTS, W.shot)) $('#wbShot').value = W.shot;
 
   function saveDraft() {
     SV('wbDraft', {
       prompt: W.dirty ? $('#wbPrompt').value : null,
       extra: $('#wbExtra').value,
+      neg: $('#wbNeg')?.value || '',
       count: $('#wbN').value,
       ratio: $('#wbAR').value,
     });
@@ -258,8 +285,13 @@
     const np = groups.length;
     const sheet = np > 1 && state.bm === 'sheet';
     const style = STYLES.find(s => s[0] === state.style) || STYLES[0];
+    const shotEntry = SHOTS[state.shot || 'auto'] || SHOTS.auto;
+    const shotText = shotEntry[en ? 0 : 1];
     const ch = CHARS.find(c => c[0] === state.char) || CHARS[0];
-    const extra = state.extra ?? $('#wbExtra').value.trim();
+    const baseExtra = state.extra ?? $('#wbExtra').value.trim();
+    const noteExtra = state === W ? (window.PoseWearCanvas?.linkedNotesText?.() || '') : '';
+    const extra = [baseExtra, noteExtra].filter(Boolean).join('\n');
+    const neg = state.neg ?? ($('#wbNeg')?.value || '').trim();
     const garmentItems = state.garments.map(g => g.kind === 'lib' && A.ITEMS[g.k]).filter(Boolean);
 
     let seq = 0;
@@ -288,9 +320,11 @@
 
     if (!(P || G || np || E)) {
       if (state.mode === 'gen' && state.char === 'custom' && state.charTxt.trim()) materials.unshift(state.charTxt.trim());
-      if (!materials.length) return extra;
+      if (!materials.length) return [extra, neg ? (en ? 'Avoid: ' + neg : '避免：' + neg) : ''].filter(Boolean).join('\n');
       if (state.dirtyStyle) materials.push(style[en ? 2 : 3]);
+      if (shotText) materials.push(en ? `Camera: ${shotText}.` : `镜头：${shotText}。`);
       if (extra) materials.push(extra);
+      if (neg) materials.push(en ? `Avoid: ${neg}` : `避免：${neg}`);
       return materials.join('\n');
     }
 
@@ -322,8 +356,10 @@
         lines.push(`Expression: ${rE} shows the target expression (${exprItem.en}). Transfer the expression only.${P ? ' Preserve the facial features and identity from the person photo.' : ''}`);
       }
       lines.push(...materials);
+      if (shotText) lines.push(`Camera: ${shotText}.`);
       lines.push(`Look: ${keepBackground ? 'keep the original background and lighting of the photo; ' : ''}${style[2]}.${G ? ' Natural fabric drape with realistic folds and shadows.' : ''} High detail. No text, no watermark, no borders.`);
       if (extra) lines.push('Additional: ' + extra);
+      if (neg) lines.push('Avoid: ' + neg);
     } else {
       lines.push(
         P
@@ -347,8 +383,10 @@
         lines.push(`表情：${rE} 展示目标表情（${exprItem.zh}）。只迁移神态。${P ? '保留人物照片中的五官、脸型和身份。' : ''}`);
       }
       lines.push(...materials);
+      if (shotText) lines.push(`镜头：${shotText}。`);
       lines.push(`画面：${keepBackground ? '保留原照片的背景与光线；' : ''}${style[3]}。${G ? '衣物垂坠自然，褶皱阴影真实。' : ''}高细节。不要文字、水印或边框。`);
       if (extra) lines.push('补充：' + extra);
+      if (neg) lines.push('避免：' + neg);
     }
     return lines.join('\n');
   }
@@ -414,9 +452,18 @@
     $('#wbOutAct').hidden = !showResult;
     const sent = $('#wbSentD');
     if (sent) sent.hidden = !showResult || !W.results[W.ri]?.prompt;
+    const hideBoardExport = showResult || !allSelectedCount();
     const exportBtn = $('#wbExportBoard');
-    if (exportBtn) exportBtn.hidden = showResult || !allSelectedCount();
+    if (exportBtn) exportBtn.hidden = hideBoardExport;
+    const copyBoardBtn = $('#wbCopyBoard');
+    if (copyBoardBtn) copyBoardBtn.hidden = hideBoardExport;
   }
+
+  const ru = new Map();
+  const U = blob => {
+    if (!ru.has(blob)) ru.set(blob, URL.createObjectURL(blob));
+    return ru.get(blob);
+  };
 
   function chosenBoardRefs() {
     return [
@@ -426,6 +473,40 @@
       ...W.exprs.map(ref => ['expr', ref]),
       ...W.extraRefs.map(ref => [A.ITEMS[ref.k]?.type || 'other', ref]),
     ];
+  }
+
+  function canvasBoardItems(example) {
+    const raw = example
+      ? exampleRefs.map((it, i) => ({ slot: 'sample', slotIdx: i, type: it.type, ref: libItem(it) }))
+      : [
+          ...W.persons.map((ref, i) => ({ slot: 'person', slotIdx: i, type: 'portrait', ref })),
+          ...W.garments.map((ref, i) => ({ slot: 'costume', slotIdx: i, type: 'costume', ref })),
+          ...W.poses.map((ref, i) => ({ slot: 'pose', slotIdx: i, type: 'pose', ref })),
+          ...W.exprs.map((ref, i) => ({ slot: 'expr', slotIdx: i, type: 'expr', ref })),
+          ...W.extraRefs.map((ref, i) => ({ slot: 'other', slotIdx: i, type: A.ITEMS[ref.k]?.type || 'other', ref })),
+        ];
+    const seen = new Map();
+    return raw.map(({ slot, slotIdx, type, ref }) => {
+      const item = A.ITEMS[ref.k];
+      const material = item?.type || type;
+      const baseId = `${slot}:${ref.k || ref.url || slotIdx}`;
+      const dup = seen.get(baseId) || 0;
+      seen.set(baseId, dup + 1);
+      const id = dup ? `${baseId}#${dup}` : baseId;
+      return {
+        id,
+        slot,
+        slotIdx,
+        type,
+        material,
+        ref,
+        item,
+        src: thumbnail(ref, item),
+        label: item ? A.title(item) : ref.name || boardLabels[type],
+        angle: !example && item?.angles?.[ref.ai ?? item.ai]?.zh,
+        roleLabel: boardLabels[material] || boardLabels[type] || '',
+      };
+    });
   }
 
   function paintBoard() {
@@ -439,24 +520,31 @@
     $('#wbCanvasRatio').textContent = !output && ratio !== 'auto' ? ratio : '';
     if (output) return;
 
-    const refs = example ? exampleRefs.map(it => [it.type, libItem(it)]) : chosen;
-    const cards = $('#wbBoardCards');
-    cards.classList.toggle('sample', example);
-    cards.classList.toggle('many', refs.length > 3);
-    cards.innerHTML = refs
-      .map(([type, ref], idx) => {
-        const item = A.ITEMS[ref.k];
-        const source = thumbnail(ref, item);
-        const material = item?.type || type;
-        const label = item ? A.title(item) : ref.name || boardLabels[type];
-        const angle = !example && item?.angles?.[ref.ai ?? item.ai]?.zh;
-        const idxBadge = example ? '' : `<i class="board-idx" aria-hidden="true">${idx + 1}</i>`;
-        const angBadge = angle ? `<em class="board-ang">${esc(angle)}</em>` : '';
-        return `<button class="board-card" data-pick="${material}" data-type="${material}"${item ? ` data-pk-key="${esc(item.k)}"` : ''} title="${esc(label)}">${idxBadge}<img src="${esc(source)}" alt="${esc(label)}"${item?.ref ? ` referrerpolicy="${esc(item.ref)}"` : ''}>${angBadge}<span>${boardLabels[material]}</span></button>`;
-      })
-      .join('');
+    const entries = canvasBoardItems(example);
+    if (window.PoseWearCanvas) {
+      const results = W.results.map((r, index) => ({
+        index,
+        url: U(r.after),
+        prov: r.prov,
+        model: r.model,
+        label: r.label,
+        hasBefore: !!r.before,
+      }));
+      window.PoseWearCanvas.sync({ refs: entries, results, sample: example });
+    } else {
+      const cards = $('#wbBoardCards');
+      cards.classList.toggle('sample', example);
+      cards.classList.toggle('many', entries.length > 3);
+      cards.innerHTML = entries
+        .map((entry, idx) => {
+          const idxBadge = example ? '' : `<i class="board-idx" aria-hidden="true">${idx + 1}</i>`;
+          const angBadge = entry.angle ? `<em class="board-ang">${esc(entry.angle)}</em>` : '';
+          return `<button class="board-card" data-pick="${entry.material}" data-type="${entry.material}"${entry.item ? ` data-pk-key="${esc(entry.item.k)}"` : ''} title="${esc(entry.label)}">${idxBadge}<img src="${esc(entry.src)}" alt="${esc(entry.label)}"${entry.item?.ref ? ` referrerpolicy="${esc(entry.item.ref)}"` : ''}>${angBadge}<span>${entry.roleLabel}</span></button>`;
+        })
+        .join('');
+    }
 
-    const showActions = example && refs.length > 0;
+    const showActions = example && entries.length > 0;
     if ($('#wbBoardActions')) $('#wbBoardActions').hidden = !showActions;
     $('#wbExample').hidden = !showActions;
     if ($('#wbShuffle')) $('#wbShuffle').hidden = !showActions;
@@ -488,6 +576,31 @@
   }
   $('#wbExportBoard')?.addEventListener('click', () => exportBoardPng());
 
+  async function copyBoardPng() {
+    const chosen = chosenBoardRefs();
+    if (!chosen.length || !window.PoseWearBoardExport) return false;
+    const btn = $('#wbCopyBoard');
+    if (btn) btn.disabled = true;
+    try {
+      const { blob, extSkipped } = await window.PoseWearBoardExport.renderPng(chosen, {
+        app: A,
+        aspectRatio: $('#wbAR').value,
+        promptText: $('#wbPrompt')?.value || '',
+      });
+      if (!blob) throw Error('PNG render failed');
+      if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') throw Error('clipboard');
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      toast(extSkipped ? '参考拼图已复制到剪贴板（外链图已标出）' : '参考拼图已复制到剪贴板');
+      return true;
+    } catch {
+      toast('当前浏览器不支持复制图片，请点击「导出拼图」保存');
+      return false;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+  $('#wbCopyBoard')?.addEventListener('click', () => copyBoardPng());
+
   async function loadExample(randomize = false) {
     if (!randomize && exampleRefs.length) return;
     const types = ['portrait', 'costume', 'pose'];
@@ -505,9 +618,9 @@
     paintBoard();
     if (randomize && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       $$('#wbBoardCards .board-card').forEach((card, i) =>
-        card.animate([{ opacity: 0, transform: 'translateY(14px) scale(.94)' }, { opacity: 1 }], {
-          duration: 360,
-          delay: i * 55,
+        card.animate([{ opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1 }], {
+          duration: 320,
+          delay: i * 50,
           easing: 'cubic-bezier(.16,1,.3,1)',
         })
       );
@@ -541,6 +654,7 @@
     W.extraRefs = [];
     W.dirty = false;
     W.view = 'board';
+    window.PoseWearCanvas?.clearLayout();
     saveDraft();
     render();
     loadExample();
@@ -566,6 +680,7 @@
         garment: exampleRefs.filter(it => it.type === 'costume'),
         pose: exampleRefs.filter(it => it.type === 'pose'),
       });
+      window.PoseWearCanvas?.fitToView(true);
     } catch {
       toast('素材未能载入，请重试');
     } finally {
@@ -577,6 +692,7 @@
     const ready =
       allSelectedCount() ||
       $('#wbExtra').value.trim() ||
+      (window.PoseWearCanvas?.linkedNotesText?.() || '') ||
       (W.dirty && $('#wbPrompt').value.trim()) ||
       (isGen() && W.char === 'custom' && W.charTxt.trim());
     const need = ready ? [] : ['选择素材或输入提示词'];
@@ -781,6 +897,10 @@
     } else if (e.target.id === 'wbN' || e.target.id === 'wbAR') {
       saveDraft();
       render();
+    } else if (e.target.id === 'wbShot') {
+      W.shot = Object.hasOwn(SHOTS, e.target.value) ? e.target.value : 'auto';
+      SV('wbShot', W.shot);
+      render();
     } else if (e.target.id === 'wbKeepBg') {
       W.keepBg = e.target.checked;
       SV('wbKeepBg', W.keepBg);
@@ -798,7 +918,105 @@
   };
   $('#wbPrompt').oninput = () => { W.dirty = true; saveDraft(); updateStart(); };
   $('#wbExtra').oninput = () => { reprompt(); saveDraft(); updateStart(); };
+  if ($('#wbNeg')) $('#wbNeg').oninput = () => { reprompt(); saveDraft(); updateStart(); };
+  if ($('#wbNegFill')) {
+    $('#wbNegFill').onclick = () => {
+      const box = $('#wbNeg');
+      if (!box) return;
+      box.value = DEFAULT_NEG[W.pl === 'zh' ? 'zh' : 'en'];
+      reprompt();
+      saveDraft();
+      updateStart();
+      toast('已填入常用避坑词');
+    };
+  }
   $('#wbReP').onclick = () => { reprompt(true); saveDraft(); updateStart(); toast('已按当前选择重新生成提示词'); };
+
+  function resolvedStudioRefs(inputs = W, lang = W.pl) {
+    const publicSite = document.querySelector('link[rel=canonical]')?.href || location.origin + '/';
+    const selected = [
+      ...(inputs.persons || []),
+      ...(inputs.garments || []),
+      ...(inputs.poses || []),
+      ...(inputs.exprs || []),
+      ...(inputs.extraRefs || []),
+    ];
+    return selected.map((r, i) => {
+      const it = r.k ? A.ITEMS[r.k] : null;
+      if (!it) return { slot: i + 1, label: r.name || 'Local upload', url: null, item: null };
+      const ref = window.PoseWearReferences?.reference(it, r.ai ?? it.ai ?? 0, publicSite, lang, publicSite);
+      return { slot: i + 1, label: ref?.label || A.title(it), url: ref?.url || null, item: it, ai: r.ai ?? it.ai ?? 0 };
+    });
+  }
+
+  function formatPrompt(fmt) {
+    const ar = $('#wbAR').value;
+    const neg = ($('#wbNeg')?.value || '').trim();
+    const extra = ($('#wbExtra')?.value || '').trim();
+    const style = STYLES.find(s => s[0] === W.style) || STYLES[0];
+    const shotEntry = SHOTS[W.shot || 'auto'] || SHOTS.auto;
+    const ch = CHARS.find(c => c[0] === W.char) || CHARS[0];
+    const refs = resolvedStudioRefs(W, 'en');
+
+    if (fmt === 'json') {
+      return JSON.stringify(
+        {
+          app: 'PoseWear',
+          mode: W.mode,
+          aspectRatio: ar,
+          style: W.style,
+          shot: W.shot,
+          prompt: $('#wbPrompt').value.trim(),
+          negativePrompt: neg,
+          references: refs.map(({ slot, label, url }) => ({ slot, label, url })),
+        },
+        null,
+        2
+      );
+    }
+
+    const parts = [];
+    if (W.persons.length) {
+      const pNames = W.persons.map(p => (p.k && A.ITEMS[p.k] ? A.prompt(A.ITEMS[p.k], 'en') : '')).filter(Boolean);
+      parts.push(pNames.length ? pNames.join(', ') : 'same person from reference photo');
+    } else {
+      parts.push((W.char === 'custom' ? W.charTxt : ch[2]) || ch[2] || 'adult model');
+    }
+    for (const g of W.garments) {
+      const it = g.k && A.ITEMS[g.k];
+      if (it) parts.push(it.en.replace(/^[^,]*outfit,\s*/i, ''));
+    }
+    for (const p of W.poses) {
+      const it = p.k && A.ITEMS[p.k];
+      if (it) parts.push(A.prompt({ ...it, ai: p.ai ?? it.ai }, 'en'));
+    }
+    for (const e of W.exprs) {
+      const it = e.k && A.ITEMS[e.k];
+      if (it) parts.push(it.en);
+    }
+    for (const x of W.extraRefs) {
+      const it = x.k && A.ITEMS[x.k];
+      if (it) parts.push(A.prompt({ ...it, ai: x.ai ?? it.ai }, 'en'));
+    }
+    if (shotEntry[0]) parts.push(shotEntry[0]);
+    if (style[2]) parts.push(style[2]);
+    if (extra) parts.push(extra);
+
+    const body = parts.map(s => String(s || '').trim().replace(/[.,;]+$/, '')).filter(Boolean).join(', ');
+
+    if (fmt === 'sd') {
+      const pos = ['masterpiece, best quality', body].filter(Boolean).join(', ');
+      const negLine = neg || DEFAULT_NEG.en;
+      return `${pos}\nNegative prompt: ${negLine}`;
+    }
+
+    // Midjourney format
+    const urls = refs.map(r => r.url).filter(Boolean);
+    const flags = [];
+    if (ar !== 'auto') flags.push(`--ar ${ar}`);
+    if (neg) flags.push(`--no ${neg.replace(/[，、；;]+/g, ', ')}`);
+    return [...urls, body || $('#wbPrompt').value.trim(), ...flags].filter(Boolean).join(' ');
+  }
 
   function copyStudioBrief(text, inputs, lang) {
     if (!$('#copyRefs').checked) return A.copy(text, '提示词');
@@ -818,6 +1036,21 @@
     return A.needKeys(known.map(r => r.k)).then(copyCurrent).catch(() => toast('素材未能载入，请重试'));
   }
   $('#wbCopyP').onclick = () => copyStudioBrief($('#wbPrompt').value, W, W.pl);
+
+  const fmtMenu = $('#wbFmtMenu');
+  if (fmtMenu) {
+    fmtMenu.addEventListener('click', e => {
+      const btn = e.target.closest('[data-fmt]');
+      if (!btn) return;
+      const fmt = btn.dataset.fmt;
+      fmtMenu.open = false;
+      const labels = { mj: 'Midjourney 格式', sd: 'SD / NovelAI 标签', json: '结构化 JSON' };
+      A.copy(formatPrompt(fmt), labels[fmt] || '提示词');
+    });
+    document.addEventListener('pointerdown', e => {
+      if (fmtMenu.open && !fmtMenu.contains(e.target)) fmtMenu.open = false;
+    });
+  }
 
   // ---------- Material Picker Modal ----------
   let pkType = 'costume';
@@ -1216,6 +1449,19 @@
     $('#cfProto').value = settings.proto;
     $('#cfProtoW').hidden = settings.prov !== 'custom';
     $('#cfFieldW').hidden = !(settings.prov === 'custom' && settings.proto === 'edits');
+    const presetsWrap = $('#cfPresetsW');
+    if (presetsWrap) {
+      presetsWrap.hidden = settings.prov !== 'custom';
+      const presetsBox = $('#cfPresets');
+      if (presetsBox && relayPresets.length) {
+        presetsBox.innerHTML = relayPresets
+          .map(p => {
+            const on = settings.proto === p.proto && (settings.model || '') === p.model;
+            return `<button type="button" class="chip${on ? ' on' : ''}" data-preset="${esc(p.id)}">${esc(p.label)}</button>`;
+          })
+          .join('');
+      }
+    }
     $('#cfProxy').checked = settings.proxy;
     $('#cfHelp').innerHTML =
       ({
@@ -1283,6 +1529,24 @@
     };
   });
   $('#cfProto').onchange = () => { $('#cfFieldW').hidden = $('#cfProto').value !== 'edits'; };
+  $('#cfPresets')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-preset]');
+    if (!btn) return;
+    const preset = relayPresets.find(p => p.id === btn.dataset.preset);
+    if (!preset) return;
+    $('#cfProto').value = preset.proto;
+    $('#cfModel').value = preset.model;
+    $('#cfProxy').checked = !!preset.proxy;
+    if (preset.base) $('#cfBase').value = preset.base;
+    $('#cfFieldW').hidden = preset.proto !== 'edits';
+    $$('#cfPresets [data-preset]').forEach(el => el.classList.toggle('on', el === btn));
+    if (preset.base) {
+      msg(`已应用 ${preset.label} 预设，请填入 API Key`);
+    } else {
+      msg(`已应用 ${preset.label} 预设，请填入你的中转 Base URL 与 API Key`);
+      if (!$('#cfBase').value.trim()) $('#cfBase').focus({ preventScroll: true });
+    }
+  });
   $('#cfEye').onclick = () => {
     const k = $('#cfKey');
     k.type = k.type === 'password' ? 'text' : 'password';
@@ -1645,12 +1909,6 @@
   $('#wbStop').onclick = () => W.busy?.abort();
 
   // ---------- Result Display & Comparison ----------
-  const ru = new Map();
-  const U = blob => {
-    if (!ru.has(blob)) ru.set(blob, URL.createObjectURL(blob));
-    return ru.get(blob);
-  };
-
   function setX(x) {
     $('#wbCmp').style.setProperty('--x', x + '%');
     $('#wbRange').value = x;
@@ -1762,14 +2020,16 @@
     link.download = `posewear-${r.mode === 'gen' ? 'gen' : 'tryon'}-${stamp(new Date(r.t))}-${String(W.ri + 1).padStart(2, '0')}.png`;
     link.click();
   };
-  $('#wbUse').onclick = async () => {
-    const r = W.results[W.ri];
+  async function useResultAsPerson(idx) {
+    const r = W.results[idx];
     if (!r) return;
     const x = await toJpeg(U(r.after), 1536);
     W.persons = [{ blob: x.blob, url: URL.createObjectURL(x.blob), w: x.w, h: x.h }];
+    W.view = 'board';
     render();
     toast('已将结果设为新的人物照片');
-  };
+  }
+  $('#wbUse').onclick = () => useResultAsPerson(W.ri);
 
   // ---------- IndexedDB Local History ----------
   let dbPromise;
@@ -1911,6 +2171,8 @@
     return {
       ...W,
       extra: '',
+      neg: '',
+      shot: 'auto',
       charTxt: Object.values(groups).some(items => items.length) ? W.charTxt : '',
       pl: lang ? (lang === 'zh' ? 'zh' : 'en') : W.pl,
       persons,
@@ -2056,15 +2318,19 @@
     W.mode = r.mode || 'tryon';
     W.pl = inputs?.lang || W.pl;
     W.bm = inputs?.bm || 'each';
+    W.shot = 'auto';
+    if ($('#wbShot')) $('#wbShot').value = 'auto';
     $('#wbAR').value = inputs?.ar || 'auto';
     $('#wbN').value = '1';
     $('#wbExtra').value = '';
+    if ($('#wbNeg')) $('#wbNeg').value = '';
     $('#wbNeutral').checked = !!r.neutral;
     $('#wbPrompt').value = r.orig || r.prompt || '';
     W.dirty = !!$('#wbPrompt').value;
     SV('wbMode', W.mode);
     SV('wbPl', W.pl);
     SV('wbBm', W.bm);
+    SV('wbShot', W.shot);
     saveDraft();
     if (!inputs) problems.push('旧记录的服装和姿势需重选');
     if (cfg.prov !== r.prov || modelOf() !== r.model) problems.push('请核对当前服务商及模型');
@@ -2073,6 +2339,132 @@
     return problems;
   }
 
+  function recipeSnapshot() {
+    return {
+      mode: W.mode,
+      style: W.style,
+      shot: W.shot,
+      ar: $('#wbAR').value,
+      pl: W.pl,
+      extra: $('#wbExtra').value.trim(),
+      neg: ($('#wbNeg')?.value || '').trim(),
+      prompt: W.dirty ? $('#wbPrompt').value : null,
+      hasLocalUploads: W.persons.some(p => !p.k) || W.garments.some(g => g.kind !== 'lib'),
+      refs: {
+        r: W.persons.filter(p => p.k).map(p => p.k),
+        g: W.garments.filter(g => g.kind === 'lib').map(g => (g.ai == null ? g.k : [g.k, g.ai])),
+        p: W.poses.map(p => [p.k, p.ai]),
+        e: W.exprs.map(e => [e.k, e.ai]),
+        x: W.extraRefs.map(x => [x.k, x.ai]),
+      },
+    };
+  }
+
+  async function applyStudioRecipe(recipe, { keepCurrentPose = false } = {}) {
+    await init();
+    const refs = recipe.refs || {};
+    const parseEntry = entry => (Array.isArray(entry) ? { k: entry[0], ai: entry[1] } : { k: entry });
+    const allRefs = [
+      ...(refs.r || []).map(k => ({ k })),
+      ...(refs.g || []).map(parseEntry),
+      ...(keepCurrentPose ? [] : (refs.p || []).map(parseEntry)),
+      ...(refs.e || []).map(parseEntry),
+      ...(refs.x || []).map(parseEntry),
+    ];
+    const keys = allRefs.map(x => x.k).filter(Boolean);
+    if (keys.length) await A.needKeys(keys).catch(() => {});
+    const groups = groupLibraryRefs(allRefs);
+    W.persons = groups.portrait.slice(0, 3).map(libPortrait);
+    W.garments = groups.garment.slice(0, 2);
+    if (!keepCurrentPose) W.poses = groups.pose.slice(0, 6);
+    W.exprs = groups.expr.slice(0, 1);
+    W.extraRefs = groups.extra;
+
+    autoMode = false;
+    W.mode = recipe.mode === 'tryon' ? 'tryon' : 'gen';
+    W.style = STYLES.some(s => s[0] === recipe.style) ? recipe.style : 'keep';
+    W.shot = Object.hasOwn(SHOTS, recipe.shot) ? recipe.shot : 'auto';
+    W.pl = recipe.pl === 'zh' ? 'zh' : 'en';
+    SV('wbMode', W.mode);
+    SV('wbStyle', W.style);
+    SV('wbShot', W.shot);
+    SV('wbPl', W.pl);
+    if ($('#wbShot')) $('#wbShot').value = W.shot;
+    $('#wbAR').value = recipe.ar || 'auto';
+    $('#wbExtra').value = recipe.extra || '';
+    if ($('#wbNeg')) $('#wbNeg').value = recipe.neg || '';
+    W.view = 'board';
+    if (recipe.prompt != null && !keepCurrentPose) {
+      $('#wbPrompt').value = recipe.prompt;
+      W.dirty = true;
+    } else {
+      W.dirty = false;
+    }
+    saveDraft();
+    render();
+  }
+
+  window.PoseWearRecipes?.init({
+    snapshot: recipeSnapshot,
+    applyRecipe: applyStudioRecipe,
+    hasPoses: () => W.poses.length > 0,
+  });
+
+  window.PoseWearCanvas?.init({
+    openPicker: (type, opener) => picker(type, opener),
+    cycleAngle: (slot, index) => {
+      const refs = { pose: W.poses, expr: W.exprs, costume: W.garments, other: W.extraRefs }[slot];
+      const ref = refs?.[index];
+      const item = ref?.k && A.ITEMS[ref.k];
+      if (!item?.angles?.length) return;
+      ref.ai = ((ref.ai ?? item.ai ?? 0) + 1) % item.angles.length;
+      render();
+    },
+    removeRef: (slot, index) => {
+      if (slot === 'person') {
+        const [person] = W.persons.splice(index, 1);
+        if (person?.blob) URL.revokeObjectURL(person.url);
+      } else {
+        const refs = { pose: W.poses, expr: W.exprs, costume: W.garments, other: W.extraRefs }[slot];
+        const [ref] = refs ? refs.splice(index, 1) : [];
+        if (ref?.blob) URL.revokeObjectURL(ref.url);
+      }
+      render();
+    },
+    onNotesChange: () => {
+      reprompt();
+      updateStart();
+    },
+    generate: () => run(),
+    viewResult: idx => show(idx),
+    useResultAsPerson,
+    isBusy: () => !!W.busy,
+    getMeta: () => {
+      const style = STYLES.find(s => s[0] === W.style) || STYLES[0];
+      const shotSelect = $('#wbShot');
+      const shotLabel = W.shot && W.shot !== 'auto'
+        ? shotSelect?.selectedOptions?.[0]?.textContent || ''
+        : '';
+      return {
+        ar: $('#wbAR').value,
+        styleLabel: style[1],
+        shotLabel,
+        jobs: nJobs(),
+        canGo: !updateStart().length,
+        busy: !!W.busy,
+      };
+    },
+  });
+
+  $('#wbBoardCards')?.addEventListener('keydown', e => {
+    const card = e.target.closest('.board-card');
+    if (!card || e.target.closest('button')) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      picker(card.dataset.pick, card);
+    }
+  });
+
   window.WB = {
     copyStudioBrief,
     async show() {
@@ -2080,6 +2472,7 @@
         await init();
         render();
         if (!W.results.length) loadExample();
+        requestAnimationFrame(() => window.PoseWearCanvas?.fitToView(false));
       } catch {
         toast('试穿台选材加载失败，请重新打开后再试');
       }
@@ -2100,6 +2493,8 @@
     quick: opts => run({ ...opts, quick: true }),
     cfgOpen,
     exportBoardPng,
+    copyBoardPng,
+    formatPrompt,
     nice,
     busy: () => !!W.busy,
     stop: () => W.busy?.abort(),
@@ -2119,12 +2514,19 @@
   }
 
   addEventListener('keydown', e => {
-    const dialog = !$('#pk').hidden ? $('#pk') : !$('#cfg').hidden ? $('#cfg') : null;
+    const dialog = !$('#pk').hidden
+      ? $('#pk')
+      : !$('#cfg').hidden
+        ? $('#cfg')
+        : $('#recipeBox') && !$('#recipeBox').hidden
+          ? $('#recipeBox')
+          : null;
     if (!dialog) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopImmediatePropagation();
       if (dialog.id === 'pk') pkClose();
+      else if (dialog.id === 'recipeBox') window.PoseWearRecipes?.close();
       else cfgClose();
       return;
     }

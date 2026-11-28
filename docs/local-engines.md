@@ -10,9 +10,17 @@
 
 自带工作流加载你在界面上选定的 checkpoint，使用一张参考图。画幅选「自动」会沿用参考图比例，手动选比例会居中裁切到对应画幅。[查看工作流](comfyui/img2img-api.json)
 
-### 自定义多参考图工作流
+### 附带与自定义多参考图工作流
 
-若要同时使用人物、服装与姿势，请在 ComfyUI 中连接自己的多图工作流，按下表设置节点标题，导出为 API 格式的 JSON，再重新启动 PoseWear。
+仓库在 `docs/comfyui/` 下提供了三份可直接修改模型文件名后使用的 API 模板：
+
+| 模板文件 | 参考图数量 | 适用场景 |
+| --- | --- | --- |
+| [`img2img-api.json`](comfyui/img2img-api.json) | 1 张 | 默认图生图预设（支持自动或指定画幅）。 |
+| [`depth-controlnet-api.json`](comfyui/depth-controlnet-api.json) | 1 张 | 搭配衣姿**深度姿势库**使用 ControlNet Depth 控图，核显或中小显存也更稳。 |
+| [`multi-ref-qwen-edit-api.json`](comfyui/multi-ref-qwen-edit-api.json) | 3 张 | 人物 + 服装 + 姿势三图联动，基于 ComfyUI 原生 `TextEncodeQwenImageEditPlus`（Qwen-Image-Edit 2509 / 2511）。 |
+
+若要使用上述模板或自己的多图工作流，请替换模板中的模型文件名（或按下表在 ComfyUI 中设置节点标题并导出 API JSON），再重新启动 PoseWear：
 
 ```sh
 POSEWEAR_LOCAL_ENGINE=comfyui \
@@ -22,7 +30,7 @@ npm start
 
 | 节点标题 | 工作台如何使用 |
 | --- | --- |
-| `PoseWear Prompt` | 把最终提示词写入该节点的 `text` 输入。 |
+| `PoseWear Prompt` | 把最终提示词写入该节点的 `text`（如 `CLIPTextEncode`）或 `prompt`（如 `TextEncodeQwenImageEditPlus`）输入。 |
 | `PoseWear Image 1`、`PoseWear Image 2` … | 按顺序绑定到 `LoadImage` 节点。输入顺序为人物、服装、姿势、表情、其他素材。节点数量须匹配本次生成实际传入的图片数量。 |
 | `PoseWear Output` | 从这个输出节点读取一张生成图片。 |
 | `PoseWear Size`（可选） | 选择指定画幅时写入 `width` 和 `height`。自动画幅使用工作流本身的尺寸设置。 |

@@ -6,6 +6,16 @@
 
 ## 简体中文
 
+### 2026-11-28 · v1.5.0
+
+- **无限空间画布工作台（Infinite Spatial Canvas Studio）**：将中心参考画板全面升级为支持滚轮居中缩放（`35%–240%`）与自由平移的无限空间画布，动态点阵背景随视角跟随；支持自由拖拽排布与右下角缩放参考卡、卡片悬浮操作条（替换 / 切视角 / 画布镜像 / 移除）、**可注入提示词的导演便签**（支持双击空白处添加并一键切换 `↳ 提示词` 实时注入）、自动连接的**语义贝塞尔连线**、随画幅实时变化的**输出预览节点与成品回钉迭代**，以及一键整理（Tidy）、适配视野（`0`）与全屏专注画布（Zen Focus）模式；560px 以下移动端自动切换零溢出紧凑流式排版。
+- **2–4 图同屏参考对比工作室（Compare Studio）**：新增 `src/compare.js`，支持从批量栏、悬浮创作台或 `⌘K` 一键同屏对比 2–4 项参考，提供同步镜像（`H`）、构图参考线（`G`）、灰度 / 三阶明度块面（`B`）、剪影轮廓（`U`）与线稿↔深度图切换（`V`），并支持单卡原地切视角、收藏、复制与跳转大图。
+- **绘画专业视觉检视升级**：新增纯 SVG `<filter>` 实现的**三阶明度块面（Notan）**与**剪影轮廓检查（`U`）**，零 Canvas CORS 污染、严格 CSP 兼容并支持深度图专属反色剪影；覆盖灯箱、速写练习与同屏对比三大场景。
+- **造型方案与角色档案（Studio Recipes）**：新增 `src/recipes.js`（持久化于 `localStorage['wbRecipes']`，上限 60 条），支持保存常用人物/服饰/场景/画风/镜头/避坑词搭配、缩略图预览、**「保留当前姿势」只换角色与服饰**、删除撤销及 JSON 备份导入导出。
+- **创作力与多生态导出扩展**：工作台画风扩充至 **12 种**（新增杂志画报、游戏原画、角色三视图、黑白漫画、3D 手办、霓虹夜色），新增 **9 档镜头景别/焦段**、**负向避坑词（含一键填入常用）**、**参考拼图直拷剪贴板（Copy PNG）**，以及一键导出 **Midjourney / SD·NovelAI 标签 / 结构化 JSON** 提示词格式。
+- **2026 前沿生图模型、自定义中转预设 & ComfyUI 多图模板**：更新 OpenAI（`gpt-image-2.5`）、Gemini（`gemini-nano-banana-2.1` / `3.1`）、豆包 Seedream `5.5 / 5.0` 模型列表，新增 5 组自定义中转快捷预设（xAI Grok / FLUX.2 / Qwen-Image / Gemini 中转 / 本机网关）；本机引擎适配 `inputs.prompt` 节点字段，随仓附带 `depth-controlnet-api.json` 与 `multi-ref-qwen-edit-api.json`（人物+服饰+姿势三图 Qwen-Image-Edit）工作流模板。
+- **土耳其语（Türkçe）界面与文档 & Windows 兼容**：合并社区贡献的土耳其语全站界面与 `README.tr.md`（感谢 [@Burakceliks](https://github.com/Burakceliks) #32），补全全部新增功能的中/英/日/越/土五语词条与端到端回归测试（14 项离线套件全绿），并修复 Windows 离线测试兼容（#33）。
+
 ### 2026-11-25 · v1.4.0
 
 - **画师级大图检视台**：新增 2× 缩放拖拽（`Z` / 双击）、水平镜像（`H`）、三分与中心红轴构图参考线（`G`）、灰度明度检查（`B`）、彩色参考图中心加权 5 色自动取色板（点击复制 `#HEX`）及线稿 × 深度图同视角实时卷帘对比（`V`）。
@@ -77,6 +87,16 @@
 
 ## English
 
+### 2026-11-28 · v1.5.0
+
+- **Infinite Spatial Canvas Studio**: upgraded the center reference board into a true pan-and-zoom infinite canvas (`35%–240%`, cursor-centered wheel zoom, dynamic dot-matrix parallax) with draggable/resizable reference cards, quick hover actions (replace / angle / canvas mirror / remove), **prompt-linked art-direction sticky notes** (double-click empty space to drop, live `↳ Prompt` injection), **semantic Bézier flow wires**, a live aspect-ratio **Output Preview Hub** with pinned result iterations, Auto-Arrange (Tidy), Fit to View (`0`), and **Zen Focus Canvas** mode — with automatic overflow-free compact flow below `560px`.
+- **Side-by-Side Reference Compare Studio (2–4 items)**: added `src/compare.js` accessible from the batch bar, floating workspace dock, and `⌘K` palette, featuring synced horizontal flip (`H`), composition grids (`G`), grayscale / 3-tone Notan (`B`), silhouette (`U`), line-art ↔ depth toggle (`V`), plus per-card inline angle switching and quick actions.
+- **3-Tone Notan & Silhouette Inspection**: added pure inline SVG `<filter>` pipelines for 3-tone Notan value blocks (`B` cycle) and Silhouette contour checks (`U`, with dedicated depth-map silhouette support) across Lightbox, Gesture Studio, and Compare Studio — zero CORS taint, strict-CSP safe.
+- **Named Studio Recipes & Character Profiles**: added `src/recipes.js` (`localStorage['wbRecipes']`, up to 60 recipes) with thumbnail collages, full reload, **Keep Current Pose** character/outfit swap, delete with Undo, and JSON export/import backup.
+- **Expanded Creative Controls & Multi-Ecosystem Prompt Export**: expanded to **12 art styles** (adding Magazine, Concept Art, Character Turnaround Sheet, Manga Ink, 3D Figurine, Neon Night), added **9 camera framing/lens presets**, **negative prompts with one-click defaults**, **Copy Board PNG directly to clipboard**, and formatted prompt export for **Midjourney (`--no` / `--ar`)**, **SD / NovelAI tags**, and **Structured JSON**.
+- **2026 Frontier Models, Custom Relay Presets & ComfyUI Multi-Ref Templates**: updated OpenAI (`gpt-image-2.5`), Gemini (`gemini-nano-banana-2.1` / `3.1`), and Seedream `5.5 / 5.0` model lists; added 5 one-click custom relay presets (xAI Grok, FLUX.2, Qwen-Image, Gemini Relay, Local Gateway); extended `scripts/local-engine.mjs` to support `inputs.prompt` nodes and bundled `depth-controlnet-api.json` and 3-reference `multi-ref-qwen-edit-api.json` ComfyUI templates.
+- **Turkish Locale (`Türkçe`) & Windows Compatibility**: includes Turkish UI & `README.tr.md` (contributed by [@Burakceliks](https://github.com/Burakceliks) in #32), full 5-language (`zh/en/ja/vi/tr`) parity for all new features, Windows offline test fixes (#33), and 14/14 passing offline regression suites.
+
 ### 2026-11-25 · v1.4.0
 
 - **Artist Lightbox Studio**: added 2× zoom & drag-to-pan (`Z` / double-click), horizontal mirror (`H`), rule-of-thirds and center-axis composition grids (`G`), grayscale luminance study (`B`), center-weighted 5-swatch auto color palette (click to copy `#HEX`), and live same-angle line-art × depth split compare (`V`).
@@ -146,6 +166,16 @@
 <a id="ja"></a>
 
 ## 日本語
+
+### 2026-11-28 · v1.5.0
+
+- **無限空間キャンバススタジオ（Infinite Spatial Canvas）**：中央リファレンスボードをパン＆カーソル中心ズーム（`35%–240%`）対応の無限キャンバスへ刷新。カードの自由ドラッグ＆リサイズ、ホバー操作バー（差替／アングル／反転／削除）、**プロンプト連動アートディレクション付箋**（空白ダブルクリックで追加・`↳ プロンプト` リアルタイム注入）、**セマンティック・ベジェ配線**、比率連動の**出力プレビューノード＆生成結果ピン留め**、自動整列（整列）、全体表示（`0`）、集中フルキャンバス（集中）を搭載。560px 未満のスマホでは自動でコンパクト配置へ切替。
+- **最大 4 枚同画面リファレンス比較スタジオ**：`src/compare.js` を追加。一括選択バー・創作パネル・`⌘K` から起動でき、左右反転（`H`）・構図ガイド（`G`）・グレースケール／3 階調明度（`B`）・シルエット（`U`）・線画↔深度切替（`V`）を一括同期、カード個別のアングル切替にも対応。
+- **3 階調ノータン明度＆シルエット輪郭チェック**：純 SVG `<filter>` による 3 階調明度ブロック（`B` 循環）とシルエット確認（`U`、深度画像専用モード付き）をプレビュー・クロッキー・同画面比較へ導入（CORS 制限なし・厳格 CSP 準拠）。
+- **スタイルレシピ＆キャラ設定保存**：`src/recipes.js`（`localStorage['wbRecipes']`・最大 60 件）を追加。サムネイル一覧、全復元、**現在のポーズを保ったままキャラと衣装だけ差し替え**、削除の元に戻す、JSON バックアップ書出／読込に対応。
+- **12 画風・9 カメラプリセット・ネガティブプロンプト・多形式コピー＆PNG 直接コピー**：画風を 12 種（雑誌グラビア・ゲーム原画・三面図・モノクロ漫画・3D フィギュア・ネオン夜景を追加）へ拡充し、カメラ画角、定番ネガティブプロンプト入力、**ボード PNG のクリップボード直接コピー**、**Midjourney／SD・NovelAI タグ／構造化 JSON** 形式エクスポートに対応。
+- **2026 最新モデル・中継プリセット＆ComfyUI 複数参照テンプレート**：OpenAI `gpt-image-2.5`、Gemini `gemini-nano-banana-2.1`、Seedream `5.5 / 5.0` 候補を更新し、5 種のカスタム中継プリセットを追加。ローカルエンジンが `inputs.prompt` に対応し、`depth-controlnet-api.json` と 3 枚参照 `multi-ref-qwen-edit-api.json` テンプレートを同梱。
+- **トルコ語（Türkçe）UI＆Windows テスト互換**：[@Burakceliks](https://github.com/Burakceliks) 貢献のトルコ語 UI／`README.tr.md`（#32）と Windows 互換修正（#33）を収録し、全機能を 5 言語完全同期・14 スイートのオフライン回帰テスト全合格を確認。
 
 ### 2026-11-25 · v1.4.0
 

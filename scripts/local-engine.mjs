@@ -20,13 +20,18 @@ async function upstream(engine, path, signal, init = {}) {
   if (!res.ok) throw Error('Local engine HTTP '+res.status+' · '+(await res.text()).slice(0,600));
   return res;
 }
+function promptField(node) {
+  if (typeof node.inputs?.text === 'string') return 'text';
+  if (typeof node.inputs?.prompt === 'string') return 'prompt';
+  return null;
+}
 function workflowSlots(graph, count) {
   const nodes = Object.entries(graph);
   const prompts = nodes.filter(([,n]) => n._meta?.title === 'PoseWear Prompt').map(([,n]) => n);
   const images = nodes.filter(([,n]) => /^PoseWear Image \d+$/.test(n._meta?.title))
     .map(([,n]) => ({node:n,index:Number(n._meta.title.split(' ').at(-1))})).sort((a,b)=>a.index-b.index);
   const outputs = nodes.filter(([,n])=>n._meta?.title==='PoseWear Output');
-  if (!prompts.length || prompts.some(n=>typeof n.inputs?.text!=='string') || outputs.length!==1)
+  if (!prompts.length || prompts.some(n=>!promptField(n)) || outputs.length!==1)
     throw Error('The workflow needs a text node named PoseWear Prompt and one image output named PoseWear Output.');
   if (images.length!==count || images.some((it,i)=>it.index!==i+1 || it.node.class_type!=='LoadImage'))
     throw Error(`Workflow expects ${images.length} numbered LoadImage reference(s); selection has ${count}.`);
@@ -36,7 +41,7 @@ async function comfyImage(engine, form, signal) {
   const graph = JSON.parse(await readFile(engine.workflow,'utf8'));
   const refs = form.getAll('image[]'), slots = workflowSlots(graph,refs.length);
   if (engine.preset) graph['1'].inputs.ckpt_name = form.get('checkpoint');
-  for (const node of slots.prompts) node.inputs.text=form.get('prompt');
+  for (const node of slots.prompts) node.inputs[promptField(node)]=form.get('prompt');
   if (form.has('size')) {
     const [width,height]=form.get('size').split('x').map(Number);
     if (engine.preset) {

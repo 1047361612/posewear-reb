@@ -23,6 +23,34 @@
   <script>try{document.documentElement.dataset.lang=JSON.parse(localStorage.lang||'"zh"');}catch(e){}</script>
 </head>
 <body>
+  <svg class="vh" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="pwNotan3" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0.09 0.48 0.93"/>
+          <feFuncG type="discrete" tableValues="0.09 0.48 0.93"/>
+          <feFuncB type="discrete" tableValues="0.09 0.48 0.93"/>
+        </feComponentTransfer>
+      </filter>
+      <filter id="pwSil" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0.06 0.06 0.06 0.06 0.06 0.06 0.06 0.06 0.96"/>
+          <feFuncG type="discrete" tableValues="0.06 0.06 0.06 0.06 0.06 0.06 0.06 0.06 0.96"/>
+          <feFuncB type="discrete" tableValues="0.06 0.06 0.06 0.06 0.06 0.06 0.06 0.06 0.96"/>
+        </feComponentTransfer>
+      </filter>
+      <filter id="pwSilDepth" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0.08 0.94 0.94 0.94 0.94 0.94 0.94 0.94 0.94"/>
+          <feFuncG type="discrete" tableValues="0.08 0.94 0.94 0.94 0.94 0.94 0.94 0.94 0.94"/>
+          <feFuncB type="discrete" tableValues="0.08 0.94 0.94 0.94 0.94 0.94 0.94 0.94 0.94"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
   <a class="skip" href="#grid">跳到内容</a>
 
   <header class="top" id="top">
@@ -191,7 +219,7 @@
           </article>
           <article id="releaseNotice">
             <strong>图库更新</strong>
-            <p>新增速写定时练习、大图灰度与实拍取色板、画板导出拼图 PNG 及 ⌘K 命令面板。</p>
+            <p>v1.5.0：工作台升级无限空间画布（拖拽缩放、可注入提示词的便签与语义连线），新增多图同屏对比、三阶明度与剪影检查、造型方案与最新生图模型。</p>
           </article>
           <button id="help" class="notice-help" type="button">快捷键</button>
         </section>
@@ -260,6 +288,7 @@
     <header class="studio-head">
       <h1 id="stT" tabindex="-1">创作工作台</h1>
       <div class="studio-head-act">
+        <button id="wbRecipesBtn" class="sm ghost" type="button" title="已保存的造型方案与角色档案">方案<i id="wbRecipeN" hidden></i></button>
         <button id="wbClearAll" class="sm ghost" type="button" hidden>清空素材</button>
         <div class="seg modes" role="group" aria-label="工作模式">
           <button data-mode="tryon">试穿</button>
@@ -340,16 +369,44 @@
             <button type="button" data-cv="board" aria-pressed="false">参考画板</button>
             <button type="button" data-cv="result" class="on" aria-pressed="true">生成结果</button>
           </div>
-          <button id="wbExportBoard" class="sm ghost" type="button" hidden title="导出参考拼图 PNG">导出拼图</button>
+          <div class="board-export-acts">
+            <button id="wbCopyBoard" class="sm ghost" type="button" hidden title="复制参考拼图到剪贴板">复制拼图</button>
+            <button id="wbExportBoard" class="sm ghost" type="button" hidden title="导出参考拼图 PNG">导出拼图</button>
+          </div>
           <span id="wbCanvasRatio"></span>
         </header>
 
         <div class="stage" id="wbStage">
           <div class="reference-board" id="wbPh0">
-            <div class="board-cards" id="wbBoardCards"></div>
+            <div class="cv-viewport" id="wbCanvasVp">
+              <div class="cv-world" id="wbCanvasWorld">
+                <svg class="cv-wires" id="wbCanvasWires" aria-hidden="true"></svg>
+                <div class="board-cards" id="wbBoardCards"></div>
+                <div class="cv-notes" id="wbCanvasNotes"></div>
+                <div class="cv-outputs" id="wbCanvasOutputs"></div>
+              </div>
+            </div>
             <div class="board-actions" id="wbBoardActions" hidden>
               <button id="wbShuffle" type="button" class="board-use board-shuffle">换一组</button>
               <button id="wbExample" type="button" class="board-use">使用这组参考</button>
+            </div>
+            <div class="cv-hud cv-hud-tl" id="wbCanvasTools" role="toolbar" aria-label="画布工具">
+              <button type="button" data-cv-act="note" title="在画布添加导演便签（双击空白处也可添加）">＋ 便签</button>
+              <button type="button" data-cv-act="tidy" title="一键整理画布排版">整理</button>
+              <button type="button" data-cv-act="fit" title="适配画布视野（0）">适配</button>
+              <button type="button" data-cv-act="wires" class="on" aria-pressed="true" title="显示或隐藏语义连线">连线</button>
+            </div>
+            <div class="cv-hud cv-hud-br" id="wbCanvasZoom" role="toolbar" aria-label="画布缩放与视图">
+              <button type="button" data-cv-act="zout" aria-label="缩小" title="缩小">−</button>
+              <button type="button" data-cv-act="zreset" id="wbZoomPct" title="重置为 100%">100%</button>
+              <button type="button" data-cv-act="zin" aria-label="放大" title="放大">＋</button>
+              <span class="cv-sep" aria-hidden="true"></span>
+              <button type="button" data-cv-act="zen" aria-pressed="false" title="全屏专注画布">专注</button>
+            </div>
+            <div class="cv-zen-bar" id="wbZenBar" hidden>
+              <button type="button" class="sm ghost" data-cv-act="zen">退出专注</button>
+              <span class="cv-zen-info" id="wbZenInfo"></span>
+              <button type="button" class="pri sm" id="wbZenGo">生成</button>
             </div>
           </div>
 
@@ -418,6 +475,19 @@
                 </select>
               </label>
             </div>
+            <label class="lab shot-lab">镜头
+              <select id="wbShot">
+                <option value="auto">自动</option>
+                <option value="closeup">面部特写</option>
+                <option value="half">半身肖像</option>
+                <option value="cowboy">七分身</option>
+                <option value="full">全身构图</option>
+                <option value="lens85">85mm 虚化</option>
+                <option value="lens35">35mm 纪实</option>
+                <option value="low">低机位仰拍</option>
+                <option value="high">高机位俯拍</option>
+              </select>
+            </label>
           </div>
         </div>
 
@@ -431,6 +501,14 @@
             </div>
             <span class="sp"></span>
             <button class="sm ghost" id="wbCopyP" type="button">复制</button>
+            <details class="fmt-menu" id="wbFmtMenu">
+              <summary class="sm ghost" title="导出到其他生图工具的提示词格式">更多格式</summary>
+              <div class="fmt-pop" role="menu">
+                <button type="button" data-fmt="mj" role="menuitem">Midjourney 格式</button>
+                <button type="button" data-fmt="sd" role="menuitem">SD / NovelAI 标签</button>
+                <button type="button" data-fmt="json" role="menuitem">结构化 JSON</button>
+              </div>
+            </details>
             <button class="sm ghost" id="wbReP" type="button">重置</button>
           </div>
         </section>
@@ -447,6 +525,11 @@
               <span><b>减少误拦截</b><small>用更中性的描述发送，减少正常穿搭被误判，不改变服装和姿势</small></span>
             </label>
             <textarea id="wbExtra" rows="2" placeholder="补充要求（可选），例如：海边日落、半身构图、手拿咖啡…"></textarea>
+            <div class="neg-head">
+              <label for="wbNeg">负向提示词 / 避坑词</label>
+              <button type="button" class="sm ghost" id="wbNegFill">填入常用</button>
+            </div>
+            <textarea id="wbNeg" rows="2" placeholder="不想出现的元素（可选），例如：畸形手指、水印、文字、模糊…"></textarea>
           </div>
         </details>
 
@@ -506,10 +589,15 @@
       <div class="cfg-b">
         <div class="grp">服务商</div>
         <div class="prov" role="radiogroup" aria-label="服务商">
-          <label><input type="radio" name="prov" value="openai"><span><i class="lg" style="background:#111">O</i><b>OpenAI</b><small>gpt-image-1 · edits</small></span></label>
-          <label><input type="radio" name="prov" value="gemini"><span><i class="lg" style="background:#4f7cff">G</i><b>Gemini</b><small>Nano Banana</small></span></label>
-          <label><input type="radio" name="prov" value="seedream"><span><i class="lg" style="background:#ff6a00">豆</i><b>豆包 Seedream</b><small>火山方舟 · 国内直连</small></span></label>
-          <label><input type="radio" name="prov" value="custom"><span><i class="lg" style="background:#7a7a7a">中</i><b>自定义中转</b><small>OpenAI 兼容</small></span></label>
+          <label><input type="radio" name="prov" value="openai"><span><i class="lg" style="background:#111">O</i><b>OpenAI</b><small>GPT Image 2.5 / 1</small></span></label>
+          <label><input type="radio" name="prov" value="gemini"><span><i class="lg" style="background:#4f7cff">G</i><b>Gemini</b><small>Nano Banana 2.1 / Pro</small></span></label>
+          <label><input type="radio" name="prov" value="seedream"><span><i class="lg" style="background:#ff6a00">豆</i><b>豆包 Seedream</b><small>5.5 / 5.0 · 火山方舟</small></span></label>
+          <label><input type="radio" name="prov" value="custom"><span><i class="lg" style="background:#7a7a7a">中</i><b>自定义中转</b><small>FLUX.2 / Qwen / xAI</small></span></label>
+        </div>
+
+        <div class="cf-presets-w" id="cfPresetsW" hidden>
+          <div class="lab0">快捷预设</div>
+          <div class="chips" id="cfPresets"></div>
         </div>
 
         <details class="fine" id="cfLocalSetup">
@@ -533,7 +621,7 @@
         <label class="fld" id="cfProtoW">接口协议
           <select id="cfProto">
             <option value="edits">images/edits · multipart（OpenAI 官方格式）</option>
-            <option value="json">images/generations · JSON 多图（多数中转 / gpt-image-2）</option>
+            <option value="json">images/generations · JSON 多图（多数中转 / FLUX.2 / Qwen）</option>
             <option value="xai">xAI · images/edits JSON（Grok Imagine）</option>
             <option value="gemini">Gemini · models/:generateContent（Nano Banana 等）</option>
           </select>
@@ -586,6 +674,7 @@
             <div class="dock-heading">
               <h3>参考素材</h3>
               <small class="tg-empty" id="tgEmpty" hidden>尚未选材</small>
+              <button id="trayCmp" class="sm ghost" type="button" hidden title="同屏对比已选素材">对比</button>
               <button id="trayClear" class="sm ghost">清空</button>
             </div>
             <div class="tray-items" id="trayItems"></div>
@@ -728,8 +817,11 @@
           <button type="button" data-lt="grid" aria-pressed="false" title="构图参考线（G）">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.5 4v16M14.5 4v16M4 9.5h16M4 14.5h16"/></svg><span>参考线</span>
           </button>
-          <button type="button" data-lt="gray" aria-pressed="false" title="灰度明度检查（B）">
+          <button type="button" data-lt="gray" aria-pressed="false" title="灰度 / 三阶明度（B）">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg><span>灰度</span>
+          </button>
+          <button type="button" data-lt="sil" aria-pressed="false" title="剪影轮廓检查（U）">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="2.5" fill="currentColor" stroke="none"/><path d="M8.5 20v-6l-2 1-1-2 4.5-3h4l4.5 3-1 2-2-1v6z" fill="currentColor" stroke="none"/></svg><span>剪影</span>
           </button>
           <button type="button" data-lt="cmp" aria-pressed="false" title="线稿与深度图对比（V）" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M12 3v18M8 10l-2 2 2 2m8-4 2 2-2 2"/></svg><span>透视对比</span>
@@ -760,7 +852,8 @@
         <dt><kbd>Z</kbd></dt><dd>大图：缩放细节</dd>
         <dt><kbd>H</kbd></dt><dd>大图：镜像翻转</dd>
         <dt><kbd>G</kbd></dt><dd>大图：构图参考线</dd>
-        <dt><kbd>B</kbd></dt><dd>大图：灰度明度检查</dd>
+        <dt><kbd>B</kbd></dt><dd>大图：灰度 / 三阶明度</dd>
+        <dt><kbd>U</kbd></dt><dd>大图：剪影轮廓检查</dd>
         <dt><kbd>V</kbd></dt><dd>大图：线稿与深度图对比</dd>
         <dt><kbd>F</kbd></dt><dd>大图：收藏</dd>
         <dt><kbd>A</kbd></dt><dd>大图：加入 / 移出组合</dd>
@@ -908,11 +1001,62 @@
       <div class="sk-tools" role="toolbar" aria-label="速写辅助工具">
         <button type="button" data-skt="flip" aria-pressed="false" title="镜像翻转（H）">镜像</button>
         <button type="button" data-skt="grid" aria-pressed="false" title="构图参考线（G）">参考线</button>
-        <button type="button" data-skt="gray" aria-pressed="false" title="灰度明度检查（B）">灰度</button>
+        <button type="button" data-skt="gray" aria-pressed="false" title="灰度 / 三阶明度（B）">灰度</button>
+        <button type="button" data-skt="sil" aria-pressed="false" title="剪影轮廓检查（U）">剪影</button>
         <button type="button" data-skt="pair" aria-pressed="false" title="切换线稿与深度图（V）" hidden>深度图</button>
         <button type="button" data-skt="fav" aria-pressed="false" title="收藏当前（F）">♡ 收藏</button>
       </div>
     </footer>
+  </div>
+
+  <!-- Side-by-Side Reference Compare Studio -->
+  <div id="cmpModal" hidden role="dialog" aria-modal="true" aria-label="同屏对比">
+    <div class="cmp-box">
+      <header class="cmp-head">
+        <div class="cmp-title">
+          <b>同屏对比</b>
+          <span id="cmpCount">2 / 4</span>
+        </div>
+        <div class="cmp-tools" role="toolbar" aria-label="同步查看工具">
+          <button type="button" data-ct="flip" aria-pressed="false" title="同步镜像翻转（H）"><span>镜像</span></button>
+          <button type="button" data-ct="grid" aria-pressed="false" title="同步构图参考线（G）"><span>参考线</span></button>
+          <button type="button" data-ct="gray" aria-pressed="false" title="同步灰度 / 三阶明度（B）"><span>灰度</span></button>
+          <button type="button" data-ct="sil" aria-pressed="false" title="同步剪影检查（U）"><span>剪影</span></button>
+          <button type="button" data-ct="pair" aria-pressed="false" title="同步切换线稿与深度图（V）" hidden><span>深度图</span></button>
+        </div>
+        <button type="button" id="cmpClose" class="icon" title="关闭（Esc）" aria-label="关闭">✕</button>
+      </header>
+      <div class="cmp-grid" id="cmpGrid"></div>
+    </div>
+  </div>
+
+  <!-- Saved Character & Scene Recipes Dialog -->
+  <div id="recipeBox" hidden role="dialog" aria-modal="true" aria-labelledby="rcpT">
+    <div class="rcp-box">
+      <div class="pk-h">
+        <b id="rcpT">造型方案</b>
+        <span id="rcpCount" class="mu"></span>
+        <span class="sp"></span>
+        <button class="icon" id="rcpX" aria-label="关闭">✕</button>
+      </div>
+      <div class="rcp-save">
+        <input id="rcpName" type="text" maxlength="48" placeholder="给当前搭配命名…" autocomplete="off" aria-label="方案名称">
+        <button type="button" id="rcpSave" class="pri sm">保存当前</button>
+      </div>
+      <p class="fine rcp-note" id="rcpLocalNote" hidden>提示：本地上传的照片仅在本次会话保留，方案会保存图库参考与提示词设置。</p>
+      <div class="rcp-body">
+        <div id="rcpList" class="rcp-list"></div>
+        <div id="rcpEmpty" class="rcp-empty" hidden>
+          <p>还没有保存的造型方案</p>
+          <small>将常用的人物、服装、场景与风格保存为方案，随时一键切换或保留姿势换角。</small>
+        </div>
+      </div>
+      <div class="cfg-f">
+        <button type="button" class="ghost sm" id="rcpExp">导出方案</button>
+        <button type="button" class="ghost sm" id="rcpImp">导入</button>
+        <input type="file" id="rcpImpF" accept=".json" hidden>
+      </div>
+    </div>
   </div>
 
   <!-- Global Command Palette -->
@@ -939,10 +1083,13 @@
   <script src="app.js" defer></script>
   <script src="sketch.js" defer></script>
   <script src="command-palette.js" defer></script>
+  <script src="compare.js" defer></script>
   <script src="zip.js" defer></script>
   <script src="extras.js" defer></script>
   <script src="image-providers.js" defer></script>
   <script src="board-export.js" defer></script>
+  <script src="recipes.js" defer></script>
+  <script src="canvas.js" defer></script>
   <script src="studio.js" defer></script>
   <script src="history.js" defer></script>
 </body>

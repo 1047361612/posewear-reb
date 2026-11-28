@@ -22,7 +22,10 @@
 | `src/palette.js` | 灯箱主色调提取与色卡渲染（`window.PoseWearPalette`） |
 | `src/sketch.js` | 全屏速写定时练习工作室（`window.PoseWearSketch`） |
 | `src/command-palette.js` | 全局 `⌘K` 命令面板（`window.PoseWearCommandPalette`） |
-| `src/board-export.js` | 参考画板高分 PNG 拼贴导出（`window.PoseWearBoardExport`） |
+| `src/compare.js` | 2–4 图同屏参考对比工作室（`window.PoseWearCompare`，含同步镜像/参考线/三阶明度/剪影/线稿深度切换） |
+| `src/board-export.js` | 参考画板高分 PNG 拼贴导出与剪贴板直拷（`window.PoseWearBoardExport`） |
+| `src/recipes.js` | 工作台造型方案与角色档案管理（`window.PoseWearRecipes`，`localStorage['wbRecipes']`、保留姿势换角与 JSON 导入导出） |
+| `src/canvas.js` | 工作台无限空间画布引擎（`window.PoseWearCanvas`，平移缩放、自由拖拽/缩放参考卡、可注入提示词的导演便签、语义连线、输出节点与专注画布） |
 | `src/references.js` | 浏览器与 MCP 共用选定视角、公开图片地址与复制文本的格式 |
 | `src/i18n.js` | 中英日越土界面词条与语言切换，`pwUiLocale` 独立于提示词设置 |
 | `src/studio.js` | 工作台选材、提示词、生成与结果；对外接口是 `window.WB` |
@@ -118,7 +121,7 @@ U=http://127.0.0.1:8902 npm test
 - 图片缓存策略：图库图片路径（/p/ /c/ /a/ /r/ /e/ /y/ /s/ /l/ /t/ /f/ /o/）与 R2 对象一律 `max-age=31536000, immutable`（图片按 ID 寻址、内容不变）；只有 HTML 与 sw.js 走 revalidate/no-cache。勿把图片改回 must-revalidate。
 - 公告、应用更新和最近操作由 `#noticeMenu` 集中展示。素材来源与许可位于页脚 `#credits`。
 - `copyRefs` 默认开启。卡片、灯箱、悬浮及完整工作台复用同一参考图格式。保留选定的 `angles` 视角和原站热链，本地上传图在复制文本中提示用户另附。
-- localStorage 键：`wbCfg`、`wbSel`（试穿台选材）、`sel`（组合）、`fav`、`theme`、`lang` 等，改名即丢用户数据，慎改。
+- localStorage 键：`wbCfg`、`wbSel`（试穿台选材）、`wbRecipes`（工作台造型方案）、`wbShot`、`sel`（组合）、`fav`、`theme`、`lang` 等，改名即丢用户数据，慎改。
 
 ## 约定
 

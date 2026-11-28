@@ -63,13 +63,79 @@
       },
     ];
 
+    if (app.st.tab === 'studio' && window.PoseWearCanvas) {
+      list.splice(1, 0,
+        {
+          g: '快捷操作',
+          id: 'act:cvnote',
+          label: '在无限画布添加便签',
+          kw: 'canvas sticky note prompt 便签 无限画布 メモ ノート',
+          run: () => window.PoseWearCanvas.addNote(),
+        },
+        {
+          g: '快捷操作',
+          id: 'act:cvtidy',
+          label: '整理无限画布并适配视野',
+          kw: 'canvas tidy arrange fit 整理 适配 画布 整列',
+          hint: '0',
+          run: () => window.PoseWearCanvas.tidy(),
+        },
+        {
+          g: '快捷操作',
+          id: 'act:cvzen',
+          label: window.PoseWearCanvas.isZen() ? '退出专注画布' : '进入全屏专注画布',
+          kw: 'canvas zen focus fullscreen 专注 全屏 画布 集中',
+          run: () => window.PoseWearCanvas.setZen(!window.PoseWearCanvas.isZen()),
+        }
+      );
+    }
+
     if (app.st.tab === 'studio' && !$('#wbExportBoard')?.hidden) {
+      list.splice(1, 0,
+        {
+          g: '快捷操作',
+          id: 'act:copyboard',
+          label: '复制参考画板拼图到剪贴板',
+          kw: 'copy board moodboard png clipboard 复制 拼图 剪贴板 コピー',
+          run: () => $('#wbCopyBoard')?.click(),
+        },
+        {
+          g: '快捷操作',
+          id: 'act:export',
+          label: '导出参考画板拼图 PNG',
+          kw: 'export board moodboard png 导出 拼图 書き出し',
+          run: () => $('#wbExportBoard')?.click(),
+        }
+      );
+    }
+
+    if (window.PoseWearRecipes) {
+      const rCount = window.PoseWearRecipes.count();
       list.splice(1, 0, {
         g: '快捷操作',
-        id: 'act:export',
-        label: '导出参考画板拼图 PNG',
-        kw: 'export board moodboard png 导出 拼图 書き出し',
-        run: () => $('#wbExportBoard')?.click(),
+        id: 'act:recipes',
+        label: '造型方案与角色档案',
+        kw: 'recipes boards character preset save 方案 角色 档案 预设 プリセット',
+        hint: rCount ? String(rCount) : '',
+        run: async () => {
+          if (app.st.tab !== 'studio') {
+            app.setTab('studio');
+            await new Promise(r => setTimeout(r, 80));
+          }
+          window.PoseWearRecipes.open();
+        },
+      });
+    }
+
+    const selCount = (app.st.sel || []).filter(k => app.ok(app.ITEMS[k])).length;
+    if (selCount >= 2 && window.PoseWearCompare) {
+      list.splice(1, 0, {
+        g: '快捷操作',
+        id: 'act:compare',
+        label: '同屏对比已选素材',
+        kw: 'compare side by side 对比 同屏 比较 比較',
+        hint: `${Math.min(4, selCount)} / 4`,
+        run: () => app.compareOpen?.(app.st.sel),
       });
     }
 

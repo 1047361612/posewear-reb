@@ -797,6 +797,7 @@
     if (!trayOpen) return;
 
     $('#tgEmpty').hidden = n > 0;
+    if ($('#trayCmp')) $('#trayCmp').hidden = n < 2;
     $('#trayClear').hidden = !n;
     $('#trayComboBox').hidden = !n;
     $('#trayN').textContent = n ? String(n) : '';
@@ -883,6 +884,7 @@
       },
     });
   };
+  if ($('#trayCmp')) $('#trayCmp').onclick = () => window.PoseWearCompare?.open(visibleSelection());
   $('#trayClear').onclick = () => {
     const prev = st.sel;
     st.sel = [];
@@ -1654,7 +1656,7 @@
   let lbVariant = null;
   let lbVisitedPair = false;
   const previewItem = () => lbVariant || st.list[li];
-  const lbV = { zoom: 1, x: 0, y: 0, flip: false, grid: 0, gray: false, cmp: false };
+  const lbV = { zoom: 1, x: 0, y: 0, flip: false, grid: 0, gray: 0, sil: false, cmp: false };
 
   function lbApplyView() {
     const stage = $('#lbStage');
@@ -1666,7 +1668,9 @@
     const zoomed = lbV.zoom > 1;
     stage.classList.toggle('zoomed', zoomed);
     stage.classList.toggle('flipped', lbV.flip);
-    stage.classList.toggle('gray', lbV.gray);
+    stage.classList.toggle('gray', lbV.gray > 0);
+    stage.classList.toggle('notan', lbV.gray === 2);
+    stage.classList.toggle('sil', lbV.sil);
     stage.classList.toggle('comparing', lbV.cmp);
     stage.style.setProperty('--lb-tx', zoomed ? lbV.x + 'px' : '0px');
     stage.style.setProperty('--lb-ty', zoomed ? lbV.y + 'px' : '0px');
@@ -1691,8 +1695,11 @@
       setBtn('zoom', zoomed);
       setBtn('flip', lbV.flip);
       setBtn('grid', lbV.grid > 0);
-      setBtn('gray', lbV.gray);
+      setBtn('gray', lbV.gray > 0);
+      setBtn('sil', lbV.sil);
       setBtn('cmp', lbV.cmp);
+      const grayLabel = tools.querySelector('[data-lt="gray"] span');
+      if (grayLabel) grayLabel.textContent = lbV.gray === 2 ? '明度块面' : '灰度';
     }
   }
 
@@ -1702,7 +1709,8 @@
     lbV.y = 0;
     lbV.flip = false;
     lbV.grid = 0;
-    lbV.gray = false;
+    lbV.gray = 0;
+    lbV.sil = false;
     lbV.cmp = false;
     const stage = $('#lbStage');
     const rng = $('#lbPairRange');
@@ -1726,7 +1734,7 @@
     const mono = it && (it.type === 'pose' || it.type === 'depth');
     if (grayBtn) grayBtn.hidden = !!mono;
     if (mono && lbV.gray) {
-      lbV.gray = false;
+      lbV.gray = 0;
       lbApplyView();
     }
     if (cmpBtn) cmpBtn.hidden = !mate;
@@ -1761,7 +1769,11 @@
       lbV.grid = (lbV.grid + 1) % 3;
     } else if (action === 'gray') {
       if (it.type === 'pose' || it.type === 'depth') return;
-      lbV.gray = !lbV.gray;
+      lbV.sil = false;
+      lbV.gray = (lbV.gray + 1) % 3;
+    } else if (action === 'sil') {
+      lbV.sil = !lbV.sil;
+      if (lbV.sil) lbV.gray = 0;
     } else if (action === 'cmp') {
       const mate = poseCounterpart(it);
       if (!mate) return;
@@ -2020,7 +2032,7 @@
       `<div class="mact"><button data-x="fav" class="${isFav ? 'on' : ''}" aria-label="${isFav ? '取消收藏' : '收藏'}">${isFav ? '♥' : '♡'}</button><button data-x="share">分享</button>${isDepth ? '' : `<button data-x="try" class="pri">${tryLabel(it)}</button>`}</div>` +
       `<div class="acts"><button data-x="fav">${isFav ? '♥ 已收藏' : '♡ 收藏'}</button><button data-x="sel" class="${isSel ? '' : 'pri'}">${isSel ? '✓ 已在组合中' : '＋ 加入组合'}</button>${isDepth ? '' : `<button data-x="try">${tryLabel(it)}</button>`}<button data-x="share">分享链接</button>${downloadActs}</div>` +
       `<div id="lbSim"></div>` +
-      `<p class="mu lb-keys"><kbd>←</kbd><kbd>→</kbd>切换　${hasAng ? '<kbd>↑</kbd><kbd>↓</kbd>角度　' : ''}<kbd>Z</kbd>缩放　<kbd>H</kbd>镜像　<kbd>G</kbd>参考线　${isPose || isDepth ? '<kbd>V</kbd>对比　' : '<kbd>B</kbd>灰度　'}<kbd>F</kbd>收藏　<kbd>A</kbd>组合　<kbd>C</kbd>复制　<kbd>S</kbd>分享</p>` +
+      `<p class="mu lb-keys"><kbd>←</kbd><kbd>→</kbd>切换　${hasAng ? '<kbd>↑</kbd><kbd>↓</kbd>角度　' : ''}<kbd>Z</kbd>缩放　<kbd>H</kbd>镜像　<kbd>G</kbd>参考线　${isPose || isDepth ? '<kbd>V</kbd>对比　' : '<kbd>B</kbd>明度　'}<kbd>U</kbd>剪影　<kbd>F</kbd>收藏　<kbd>A</kbd>组合　<kbd>C</kbd>复制　<kbd>S</kbd>分享</p>` +
       sourceCredit;
 
     if (isPose || isDepth) drawPosePair(it, $('#lbPair'));
@@ -2106,11 +2118,12 @@
     }
     if (window.PoseWearCommandPalette?.handleKey(e)) return;
     if (window.PoseWearSketch?.handleKey(e)) return;
+    if (window.PoseWearCompare?.handleKey(e)) return;
 
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('.shell-menu[open]')) return;
     const ae = document.activeElement;
     const inInput = ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName);
-    if (!$('#cfg').hidden || !$('#pk').hidden) return;
+    if (!$('#cfg').hidden || !$('#pk').hidden || !$('#recipeBox')?.hidden) return;
 
     const modal = $('#ageBox:not([hidden]),#privBox:not([hidden]),#helpBox:not([hidden]),#tgView:not([hidden])');
     if (modal) {
@@ -2167,6 +2180,7 @@
     else if (k === 'h') lbToggleTool('flip');
     else if (k === 'g') lbToggleTool('grid');
     else if (k === 'b') lbToggleTool('gray');
+    else if (k === 'u') lbToggleTool('sil');
     else if (k === 'v') lbToggleTool('cmp');
     else if (k === 't') window.PoseWearTheme.toggle();
     else if (k === 'f') toggleFav(it.k);
@@ -2338,6 +2352,8 @@
     sketchClose: () => window.PoseWearSketch?.close(),
     cmdOpen: () => window.PoseWearCommandPalette?.open(),
     cmdClose: () => window.PoseWearCommandPalette?.close(),
+    compareOpen: items => window.PoseWearCompare?.open(items),
+    compareClose: () => window.PoseWearCompare?.close(),
     openItem: (type, id) => setTab(type, id),
     applySearch,
     isTrayOpen: () => trayOpen,

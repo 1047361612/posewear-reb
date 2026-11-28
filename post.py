@@ -20,10 +20,13 @@ CLIENT_FILES = [
     'app.js',
     'sketch.js',
     'command-palette.js',
+    'compare.js',
     'zip.js',
     'extras.js',
     'image-providers.js',
     'board-export.js',
+    'recipes.js',
+    'canvas.js',
     'studio.js',
     'history.js',
 ]

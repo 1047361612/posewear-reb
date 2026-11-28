@@ -22,7 +22,8 @@
     sound: false,
     flip: false,
     grid: 0,
-    gray: false,
+    gray: 0,
+    sil: false,
     pair: false,
     timer: null,
     actx: null,
@@ -68,7 +69,9 @@
     const gridEl = $('#skGrid');
     if (frame) {
       frame.classList.toggle('flipped', state.flip);
-      frame.classList.toggle('gray', state.gray);
+      frame.classList.toggle('gray', state.gray > 0);
+      frame.classList.toggle('notan', state.gray === 2);
+      frame.classList.toggle('sil', state.sil);
     }
     if (gridEl) gridEl.dataset.mode = ['', 'thirds', 'cross'][state.grid] || '';
 
@@ -80,7 +83,8 @@
     };
     setActive('flip', state.flip);
     setActive('grid', state.grid > 0);
-    setActive('gray', state.gray);
+    setActive('gray', state.gray > 0);
+    setActive('sil', state.sil);
     setActive('pair', state.pair);
 
     const favBtn = $('#sketch [data-skt="fav"]');
@@ -103,7 +107,15 @@
 
     const grayBtn = $('#sketch [data-skt="gray"]');
     const shown = state.pair && mate ? mate.item : it;
-    if (grayBtn) grayBtn.hidden = !shown || shown.type === 'pose' || shown.type === 'depth';
+    if (grayBtn) {
+      const mono = !shown || shown.type === 'pose' || shown.type === 'depth';
+      grayBtn.hidden = mono;
+      if (mono && state.gray) {
+        state.gray = 0;
+        frame?.classList.remove('gray', 'notan');
+      }
+      grayBtn.textContent = state.gray === 2 ? '明度块面' : '灰度';
+    }
 
     const soundBtn = $('#skSound');
     if (soundBtn) {
@@ -230,7 +242,8 @@
     state.seen = [];
     state.flip = false;
     state.grid = 0;
-    state.gray = false;
+    state.gray = 0;
+    state.sil = false;
     state.pair = false;
     state.open = true;
     state.paused = false;
@@ -267,6 +280,22 @@
     state.prevFocus = null;
   }
 
+  function toggleGray() {
+    const it = state.deck[state.i];
+    const mate = it && app.poseCounterpart(it);
+    const shown = state.pair && mate ? mate.item : it;
+    if (!shown || shown.type === 'pose' || shown.type === 'depth') return;
+    state.sil = false;
+    state.gray = (state.gray + 1) % 3;
+    renderTools();
+  }
+
+  function toggleSil() {
+    state.sil = !state.sil;
+    if (state.sil) state.gray = 0;
+    renderTools();
+  }
+
   function handleKey(e) {
     if (!state.open) return false;
     const k = (e.key || '').toLowerCase();
@@ -276,7 +305,8 @@
     else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
     else if (k === 'h') { state.flip = !state.flip; renderTools(); }
     else if (k === 'g') { state.grid = (state.grid + 1) % 3; renderTools(); }
-    else if (k === 'b') { state.gray = !state.gray; renderTools(); }
+    else if (k === 'b') toggleGray();
+    else if (k === 'u') toggleSil();
     else if (k === 'v') {
       const it = state.deck[state.i];
       if (it && app.poseCounterpart(it)) {
@@ -351,7 +381,8 @@
         const it = state.deck[state.i];
         if (action === 'flip') state.flip = !state.flip;
         else if (action === 'grid') state.grid = (state.grid + 1) % 3;
-        else if (action === 'gray') state.gray = !state.gray;
+        else if (action === 'gray') return toggleGray();
+        else if (action === 'sil') return toggleSil();
         else if (action === 'pair' && it && app.poseCounterpart(it)) {
           state.pair = !state.pair;
           showCard();

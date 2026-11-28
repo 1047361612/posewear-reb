@@ -147,6 +147,7 @@
   batchBar.innerHTML =
     '<b id="bbN">已选 0</b>' +
     '<button data-b="all">全选</button>' +
+    '<button data-b="cmp">对比</button>' +
     '<button data-b="fav">收藏</button>' +
     '<button data-b="unfav">取消收藏</button>' +
     '<button data-b="zip">打包下载</button>' +
@@ -172,7 +173,7 @@
   function updateBatchBar() {
     $('#bbN').textContent = '已选 ' + selectedKeys.size;
     batchBar.querySelectorAll('[data-b]:not([data-b=x]):not([data-b=all])').forEach(b => {
-      b.disabled = !selectedKeys.size;
+      b.disabled = b.dataset.b === 'cmp' ? selectedKeys.size < 2 : !selectedKeys.size;
     });
   }
 
@@ -185,6 +186,10 @@
     const mode = target.dataset.b;
 
     if (mode === 'x') return setBatchMode(false);
+    if (mode === 'cmp') {
+      window.PoseWearCompare?.open(items);
+      return;
+    }
     if (mode === 'all') {
       A.st.list.forEach(it => selectedKeys.add(A.cardFace(it).k));
       $$('#grid .card').forEach(c => c.classList.add('picked'));

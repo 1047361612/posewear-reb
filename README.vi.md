@@ -33,27 +33,41 @@
 
 ## Điểm nổi bật
 
-### Trình xem tham chiếu cho họa sĩ · So sánh kéo màn Phác thảo × Bản đồ độ sâu
+### Studio Bảng Vẽ Không Gian Vô Hạn · Dây Dẫn Ngữ Nghĩa, Ghi Chú Prompt & Thử Đồ
+
+<p align="center">
+  <img src="docs/studio-en.jpg" alt="Studio bảng vẽ không gian vô hạn với thẻ kéo thả, ghi chú nối prompt, dây dẫn ngữ nghĩa và nút xem trước đầu ra" width="900">
+</p>
+
+Bảng tham chiếu nay đã trở thành **Bảng Vẽ Không Gian Vô Hạn hỗ trợ kéo-thả & thu-phóng thực thụ** — kết hợp moodboard kiểu PureRef với studio tạo ảnh AI đa tham chiếu trực tiếp:
+
+- **Di chuyển vô hạn & Thu phóng theo con trỏ**: lăn chuột thu phóng (`35%–240%`), kéo vùng trống để di chuyển, phím `0` để vừa khung nhìn, «Sắp xếp» tự động và chế độ **Tập trung toàn màn hình**
+- **Thẻ tham chiếu kéo thả & đổi kích thước**: hiển thị thứ tự gửi (`1 / 2 / 3`) và góc chụp, kéo tự do, đổi cỡ từ góc dưới phải, cùng thanh thao tác nhanh (đổi tư liệu / đổi góc / lật gương / xóa)
+- **Ghi chú đạo diễn nối trực tiếp vào Prompt**: nhấp đúp vùng trống hoặc nhấn `+ Ghi chú` để ghi yêu cầu ánh sáng, bố cục, cảm xúc — bật `↳ Prompt` để tự động chèn vào prompt và nối dây trực tiếp
+- **Dây dẫn Bézier & Nút Xem Trước Đầu Ra**: dây nối mượt mà dẫn toàn bộ ảnh tham chiếu và ghi chú tới khung xem trước theo đúng tỷ lệ ảnh; ảnh tạo xong tự ghim ngay trên bảng vẽ để so sánh nhiều phiên bản và nhấn «Dùng làm bản gốc»
+- **Công thức phối đồ & Xuất đa nền tảng**: lưu bộ nhân vật/trang phục/bối cảnh thành **Công thức** có tên (hỗ trợ **Giữ tư thế** chỉ đổi nhân vật & sao lưu JSON); **12 phong cách**, **9 góc máy**, **prompt phủ định**, **Chép PNG vào bộ nhớ tạm** và xuất **Midjourney / SD·NovelAI / JSON**
+
+---
+
+### So Sánh Song Song 2–4 Ảnh · Kiểm Tra Sắc Độ 3 Bậc (Notan) & Bóng Dáng
+
+<p align="center">
+  <img src="docs/compare-en.jpg" alt="Studio so sánh song song 4 ảnh với lưới bố cục, lật ngang, sắc độ 3 bậc và đổi góc trực tiếp" width="900">
+</p>
 
 <p align="center">
   <img src="docs/lightbox-en.jpg" alt="Trình xem lớn với so sánh kéo màn phác thảo và bản đồ độ sâu kèm lưới bố cục" width="900">
 </p>
 
-Mỗi tư thế đều có cặp **phác thảo nét vẽ** và **bản đồ độ sâu** trùng khớp từng góc chụp. Nhấn vào mã thẻ để lật tại chỗ, hoặc mở xem lớn để dùng thanh công cụ kiểm tra chuyên dụng cho vẽ:
+Mỗi tư thế đều có cặp **phác thảo nét vẽ** và **bản đồ độ sâu** trùng khớp từng góc chụp. Hỗ trợ lật thẻ tại chỗ, **so sánh song song 2–4 tư liệu** (từ thanh chọn hàng loạt, bảng nổi hoặc `⌘K`) và trình xem lớn cho họa sĩ:
 
 - **`Z` / Nhấp đúp ảnh**: phóng to 2× và kéo tự do để soi nếp vải, bàn tay và phối cảnh khớp
-- **`H` Lật ngang**: lật gương ngay lập tức để kiểm tra trọng tâm và tỷ lệ đối xứng cơ thể
-- **`G` Lưới bố cục**: chuyển vòng giữa lưới 1/3 và trục tâm đỏ + lưới chia tư
-- **`B` Kiểm tra sắc độ xám & Bảng màu tự động**: chuyển đen trắng để kiểm tra sáng tối, đồng thời tự trích xuất tối đa 5 mã màu `#HEX` chủ đạo từ ảnh màu (nhấn để sao chép)
+- **`H` Lật ngang & `G` Lưới bố cục**: kiểm tra đối xứng, trọng tâm và lưới 1/3 / trục tâm đỏ (đồng bộ toàn bộ thẻ trong chế độ so sánh)
+- **`B` Đen trắng / Sắc độ 3 bậc (Notan) & Bảng màu tự động**: chuyển vòng Đen trắng → Sắc độ 3 bậc → Tắt, cùng trích xuất tự động 5 mã màu `#HEX` (nhấn để sao chép)
+- **`U` Kiểm tra bóng dáng (Silhouette)**: bộ lọc SVG thuần kiểm tra hình khối rõ nét (tương thích cả ảnh liên kết ngoài không lỗi CORS, tự đảo sắc cho bản đồ độ sâu)
 - **`V` So sánh kéo màn**: kéo rèm trực tiếp giữa bản phác thảo và bản đồ độ sâu cùng góc chụp
 
 ---
-
-### Studio sáng tạo · Bảng tham chiếu đánh số & Thử đồ ảo
-
-<p align="center">
-  <img src="docs/studio-en.jpg" alt="Studio sáng tạo với bảng tham chiếu đánh số thứ tự gửi và nhãn góc chụp" width="900">
-</p>
 
 <table>
   <tr>
@@ -65,12 +79,12 @@ Mỗi tư thế đều có cặp **phác thảo nét vẽ** và **bản đồ đ
     <td width="33.3%" valign="top">
       <img src="docs/dark-en.jpg" alt="Giao diện tối và không gian làm việc nổi"><br>
       <b>Nền tối × Không gian làm việc nổi</b><br>
-      <sub>Vừa duyệt vừa gom tư liệu không bị gián đoạn, chỉnh prompt và tạo ảnh ngay trong thanh nổi cuối màn hình.</sub>
+      <sub>Vừa duyệt vừa gom tư liệu, mở so sánh song song, chỉnh prompt và tạo ảnh ngay trong thanh nổi cuối màn hình.</sub>
     </td>
     <td width="33.3%" valign="top">
       <img src="docs/mobile-en.jpg" alt="Duyệt và lật thẻ trên điện thoại"><br>
       <b>Tối ưu cảm ứng trên di động</b><br>
-      <sub>Lật tư thế, đổi góc chụp, chọn tư liệu, tạo ảnh và xem lại lịch sử gọn gàng ngay trên điện thoại.</sub>
+      <sub>Lật tư thế, đổi góc chụp, tạo ảnh và dùng bố cục studio gọn gàng không tràn viền ngay cả trên màn hình 320px.</sub>
     </td>
   </tr>
 </table>
@@ -78,22 +92,22 @@ Mỗi tư thế đều có cặp **phác thảo nét vẽ** và **bản đồ đ
 <table>
   <tr>
     <td width="50%" valign="top">
-      <b>Bảng đánh số khớp prompt · Xuất bảng PNG một chạm</b><br>
-      Mỗi thẻ hiển thị thứ tự gửi (<code>1 / 2 / 3</code>) và góc chụp khớp với <code>image 1 / 2 / 3</code> trong prompt. Hỗ trợ «Đổi bộ khác», xóa nhanh có hoàn tác và <b>xuất bảng tham chiếu ghép PNG độ phân giải cao</b> cho Midjourney, Kling, PureRef hoặc chia sẻ nhóm.
-    </td>
-    <td width="50%" valign="top">
       <b>Luyện ký họa toàn màn hình (Gesture Studio)</b><br>
-      Vào thẳng buổi luyện tập không xao nhãng từ danh sách đang lọc — hẹn giờ <code>30s / 60s / 2m / 5m</code>, số lượng <code>5 / 10 / 20 / Không giới hạn</code>, âm báo tùy chọn, lật ngang / lưới / đen trắng / đổi độ sâu và bảng tổng kết có thể nhấn xem lại.
+      Vào thẳng buổi luyện tập không xao nhãng từ danh sách đang lọc — hẹn giờ <code>30s / 60s / 2m / 5m</code>, số lượng <code>5 / 10 / 20 / Không giới hạn</code>, âm báo tùy chọn, lật ngang / lưới / sắc độ 3 bậc / bóng dáng / đổi độ sâu và bảng tổng kết có thể nhấn xem lại.
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <b>Lịch sử cục bộ & Truy vết ảnh tham chiếu</b><br>
       Toàn bộ ảnh tạo ra được lưu trong IndexedDB của trình duyệt, hỗ trợ lọc theo chế độ (Thử đồ / Tạo ảnh), tìm prompt hoặc mô hình, xem lại dải ảnh tham chiếu đã dùng trong trình xem lớn, tải đơn lẻ hoặc xuất ZIP hàng loạt.
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <b>Bảng lệnh toàn cục (⌘K) & Bộ chọn nhanh</b><br>
-      Nhấn <code>⌘K</code> / <code>Ctrl+K</code> ở bất kỳ đâu để nhảy nhanh tới 12 thư viện, tìm kiếm, mở luyện ký họa hay đổi giao diện; bộ chọn trong Studio có lọc danh mục, «Chỉ xem yêu thích» và kéo-thả tải ảnh nhân vật/trang phục.
+      Nhấn <code>⌘K</code> / <code>Ctrl+K</code> ở bất kỳ đâu để mở 12 thư viện, công cụ bảng vẽ vô hạn, Công thức, So sánh song song, Luyện ký họa hay đổi giao diện; bộ chọn có lọc danh mục, «Chỉ xem yêu thích» và kéo-thả tải ảnh.
+    </td>
+    <td width="50%" valign="top">
+      <b>Giao diện 5 ngôn ngữ × Riêng tư cục bộ</b><br>
+      Hỗ trợ chuyển đổi Tiếng Trung, Tiếng Anh, Tiếng Nhật, Tiếng Việt và Tiếng Thổ Nhĩ Kỳ (độc lập với ngôn ngữ prompt); yêu thích, công thức, bố cục bảng vẽ và API Key chỉ lưu trên trình duyệt của bạn.
     </td>
   </tr>
 </table>
@@ -104,7 +118,7 @@ Mỗi tư thế đều có cặp **phác thảo nét vẽ** và **bản đồ đ
 
 | Nhóm | Thư viện | Số lượng | Điểm nổi bật |
 | :--- | :--- | :---: | :--- |
-| **Tư thế** | Tư thế · Tư thế độ sâu | `288` × 2 | Phác thảo và bản đồ độ sâu đi theo cặp đúng góc chụp, lật tại chỗ & kéo màn so sánh |
+| **Tư thế** | Tư thế · Tư thế độ sâu | `288` × 2 | Phác thảo và bản đồ độ sâu đi theo cặp đúng góc chụp, lật tại chỗ, so sánh song song & kéo màn |
 | **Nhân vật** | Chân dung · Biểu cảm · Kiểu tóc | `1.499` / `95` / `122` | Chân dung hư cấu CC0, biểu cảm ICT-FaceKit phân cấp cường độ, nhiều biến thể màu tóc |
 | **Trang phục** | Trang phục · Trang phục anime · Cổ phục | `1.407` / `1.760` / `57` | Lọc theo ô màu và món đồ, bao phủ trang phục đời thường, anime và trang phục cổ đại |
 | **Bối cảnh & Vật dụng** | Bối cảnh · Ánh sáng · Đạo cụ · Nội thất | `64` / `50` / `32` / `41` | Đa góc nhìn, hoàn thiện không gian, nguồn sáng, đạo cụ cầm tay và bày trí |
@@ -115,8 +129,8 @@ Mỗi tư thế đều có cặp **phác thảo nét vẽ** và **bản đồ đ
 
 | Cách dùng | Phù hợp khi | Cơ chế hoạt động |
 | :--- | :--- | :--- |
-| **API Key đám mây** | Muốn dùng ngay các mô hình chỉnh sửa đa ảnh mạnh nhất | Hỗ trợ OpenAI, Gemini, Seedream hoặc bất kỳ relay tương thích OpenAI / Gemini / xAI nào. Gửi trực tiếp từ trình duyệt hoặc qua proxy của trang (relay tùy chỉnh hỗ trợ `http`/`https` và mọi cổng). |
-| **Engine cục bộ** | Ưu tiên riêng tư tuyệt đối, không tốn phí API | Kết nối trực tiếp **ComfyUI** hoặc **stable-diffusion.cpp** (`sd-server`) chạy trên máy của bạn — ảnh không rời khỏi thiết bị. Hỗ trợ workflow đơn ảnh dựng sẵn và workflow ComfyUI đa ảnh tùy chỉnh. [Hướng dẫn thiết lập →](docs/local-engines.md) |
+| **API Key đám mây** | Muốn dùng ngay các mô hình đa ảnh 2026 mới nhất | Hỗ trợ OpenAI (`gpt-image-2.5` / `1`), Gemini (`gemini-nano-banana-2.1` / `3.1`), Seedream `5.5 / 5.0` cùng **5 cài đặt sẵn trung chuyển** (xAI Grok, FLUX.2, Qwen-Image, Gemini Relay, Cổng cục bộ). Gửi trực tiếp hoặc qua proxy (`http`/`https`, mọi cổng). |
+| **Engine cục bộ** | Ưu tiên riêng tư tuyệt đối, không tốn phí API | Kết nối trực tiếp **ComfyUI** hoặc **stable-diffusion.cpp** (`sd-server`) trên máy bạn. Đi kèm mẫu workflow img2img, **ControlNet Depth** và **Qwen-Image-Edit 3 ảnh tham chiếu**. [Hướng dẫn thiết lập →](docs/local-engines.md) |
 | **AI Agent (MCP)** | Giao cho Codex / Claude tự tìm ảnh tham chiếu | Kèm máy chủ MCP stdio chỉ đọc và Skill chọn ảnh để agent tự tra cứu 12 thư viện, chọn đúng góc chụp và lắp prompt kèm đường dẫn ảnh. [Tài liệu MCP →](mcp/README.md) |
 
 ```sh
@@ -142,7 +156,7 @@ npm start
 Mở `http://127.0.0.1:8787/`. Duyệt thư viện, lưu yêu thích và sao chép prompt đều không cần tài khoản hay API Key; danh mục công khai được nạp ở lần mở đầu và hình ảnh tải theo nhu cầu.
 
 - **Không tài khoản**: không đăng ký, không theo dõi phía máy chủ
-- **Lưu hoàn toàn trên máy**: yêu thích, cài đặt và API Key chỉ nằm trong `localStorage`; lịch sử tạo ảnh nằm trong IndexedDB
+- **Lưu hoàn toàn trên máy**: yêu thích, công thức, bố cục bảng vẽ, cài đặt và API Key chỉ nằm trong `localStorage`; lịch sử tạo ảnh nằm trong IndexedDB
 - **Xóa sạch tức thì**: xóa dữ liệu trang web trên trình duyệt là dọn hết mọi trạng thái cục bộ
 
 <details>
@@ -150,17 +164,17 @@ Mở `http://127.0.0.1:8787/`. Duyệt thư viện, lưu yêu thích và sao ch�
 
 | Phím | Chức năng |
 | :---: | :--- |
-| `⌘K` / `Ctrl+K` | Mở bảng lệnh toàn cục (chuyển thư viện, tìm kiếm, luyện ký họa, cài đặt) |
+| `⌘K` / `Ctrl+K` | Mở bảng lệnh toàn cục (thư viện, bảng vẽ vô hạn, công thức, so sánh, ký họa, cài đặt) |
 | `/` | Đưa con trỏ vào ô tìm kiếm |
 | `R` | Chọn ngẫu nhiên một tư liệu |
 | `T` | Chuyển giao diện sáng / tối (dùng được cả trong thư viện và trình xem lớn) |
 | `L` | Đổi ngôn ngữ mô tả tư liệu (Trung / Anh) |
 | `1` – `9` | Nhảy nhanh giữa các thư viện |
 | `←` `→` / `↑` `↓` | Trình xem lớn: chuyển mục trước / sau, đổi góc chụp |
-| `Z` / `H` / `G` / `B` / `V` | Trình xem lớn: phóng 2× / lật ngang / lưới bố cục / sắc độ xám / so sánh phác thảo & độ sâu |
-| `Space` | Luyện ký họa: tạm dừng / tiếp tục đồng hồ |
+| `Z` / `H` / `G` / `B` / `U` / `V` | Trình xem / So sánh: phóng 2× / lật ngang / lưới / đen trắng & 3 bậc / bóng dáng / so sánh độ sâu |
+| `0` / `Space` + kéo | Bảng vẽ vô hạn: vừa khung nhìn / di chuyển bảng (`Space` tạm dừng/tiếp tục trong ký họa) |
 | `F` / `A` / `C` / `S` | Trình xem lớn: yêu thích / thêm vào bộ / sao chép prompt / sao chép liên kết chia sẻ |
-| `Esc` | Đóng trình xem lớn, luyện ký họa, bảng lệnh hoặc hộp thoại |
+| `Esc` | Đóng trình xem lớn, so sánh, công thức, ký họa, bảng lệnh hoặc thoát chế độ tập trung |
 
 </details>
 
@@ -168,17 +182,17 @@ Mở `http://127.0.0.1:8787/`. Duyệt thư viện, lưu yêu thích và sao ch�
 
 ## Phát triển & Kiểm thử
 
-Kiến trúc thuần tĩnh: **JS thuần + kịch bản dựng Python + Cloudflare Pages** (không framework, không bundler). Giao diện hỗ trợ bốn ngôn ngữ: Tiếng Trung giản thể, Tiếng Anh, Tiếng Nhật và Tiếng Việt. Xem [AGENTS.md](AGENTS.md) để biết chi tiết dựng bản phát hành và triển khai.
+Kiến trúc thuần tĩnh: **JS thuần + kịch bản dựng Python + Cloudflare Pages** (không framework, không bundler). Giao diện hỗ trợ năm ngôn ngữ: Tiếng Trung giản thể, Tiếng Anh, Tiếng Nhật, Tiếng Việt và Tiếng Thổ Nhĩ Kỳ. Xem [AGENTS.md](AGENTS.md) để biết chi tiết dựng bản phát hành và triển khai.
 
 ```sh
-# Bộ kiểm thử hồi quy ngoại tuyến (không cần kho ảnh gốc)
+# Bộ kiểm thử hồi quy ngoại tuyến (14 bộ — không cần kho ảnh gốc)
 npm run test:offline
 
 # Bộ kiểm thử toàn trang (chạy cùng bản xem trước cục bộ hoặc staging)
 npm test
 ```
 
-Phiên bản hiện tại **v1.4.0** (2026-11-25) · [Xem toàn bộ nhật ký thay đổi](CHANGELOG.md)
+Phiên bản hiện tại **v1.5.0** (2026-11-28) · [Xem toàn bộ nhật ký thay đổi](CHANGELOG.md)
 
 ---
 

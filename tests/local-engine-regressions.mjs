@@ -33,11 +33,18 @@ const server=http.createServer(async(req,res)=>{
   if(req.url==='/prompt'){
     const {prompt}=await new Response(Readable.toWeb(req)).json();
     submittedGraph = prompt;
-    assert.equal(prompt['2'].inputs.image,'input-folder/loaded.jpg');
-    assert.equal(prompt['3'].inputs.text,'reference test');
-    return json({prompt_id:'job-1'});
+    const outputId = Object.entries(prompt).find(([,n]) => n._meta?.title === 'PoseWear Output')?.[0] || '8';
+    const promptNode = Object.values(prompt).find(n => n._meta?.title === 'PoseWear Prompt');
+    assert.equal(promptNode.inputs.text ?? promptNode.inputs.prompt, 'reference test');
+    const imageNodes = Object.values(prompt).filter(n => /^PoseWear Image \d+$/.test(n._meta?.title));
+    assert.ok(imageNodes.every(n => n.inputs.image === 'input-folder/loaded.jpg'));
+    return json({prompt_id:'job-'+outputId});
   }
-  if(req.url==='/history/job-1')return json({'job-1':{outputs:{'8':{images:[{filename:'output.png',type:'output'}]}}}});
+  if(req.url.startsWith('/history/job-')){
+    const id = req.url.slice('/history/'.length);
+    const outNode = id.slice('job-'.length);
+    return json({[id]:{outputs:{[outNode]:{images:[{filename:'output.png',type:'output'}]}}}});
+  }
   if(req.url.startsWith('/view?'))return res.writeHead(200,{'content-type':'image/png'}).end(bytes);
   res.writeHead(404).end();
 });
@@ -110,6 +117,23 @@ try{
     }else assert.equal((await request(engine,'POST')).status,200);
     console.log('PASS local '+name+' connection, submission and result');
   }
+  const depthEngine=localEngine({POSEWEAR_LOCAL_ENGINE:'comfyui',POSEWEAR_LOCAL_URL:origin,
+    POSEWEAR_COMFY_WORKFLOW:new URL('../docs/comfyui/depth-controlnet-api.json',import.meta.url)});
+  const depthImg=await request(depthEngine,'POST',1,undefined,'576x1024');
+  assert.equal(depthImg.status,200);
+  assert.equal(submittedGraph['4'].inputs.text,'reference test');
+  assert.equal(submittedGraph['7'].inputs.width,576);
+  assert.equal(submittedGraph['7'].inputs.height,1024);
+
+  const qwenEngine=localEngine({POSEWEAR_LOCAL_ENGINE:'comfyui',POSEWEAR_LOCAL_URL:origin,
+    POSEWEAR_COMFY_WORKFLOW:new URL('../docs/comfyui/multi-ref-qwen-edit-api.json',import.meta.url)});
+  assert.equal((await request(qwenEngine,'POST',2)).status,502,'3-ref workflow should reject 2 references');
+  const qwenImg=await request(qwenEngine,'POST',3,undefined,'1024x1536');
+  assert.equal(qwenImg.status,200);
+  assert.equal(submittedGraph['8'].inputs.prompt,'reference test');
+  assert.equal(submittedGraph['10'].inputs.width,1024);
+  assert.equal(submittedGraph['10'].inputs.height,1536);
+  console.log('PASS bundled ComfyUI depth ControlNet and 3-ref Qwen-Image-Edit templates');
   assert.equal((await request(null,'GET')).status,404);
 }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 const unavailable=await request(preset,'GET');

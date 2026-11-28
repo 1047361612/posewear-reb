@@ -33,27 +33,41 @@
 
 ## Öne Çıkanlar
 
-### Sanatçı Işık Kutusu Stüdyosu · Canlı Çizgi Sanatı × Derinlik Bölünmüş Karşılaştırma
+### Sonsuz Uzamsal Tuval Stüdyosu · Semantik Kablolar, Yapışkan Notlar ve Sanal Deneme
+
+<p align="center">
+  <img src="docs/studio-en.jpg" alt="Sürüklenebilir referans kartları, istem bağlantılı yapışkan notlar, semantik kablolar ve çıktı önizleme düğümüyle Sonsuz Uzamsal Tuval Stüdyosu" width="900">
+</p>
+
+Statik referans panosu artık **gerçek kaydırma ve yakınlaştırma destekli bir Sonsuz Uzamsal Tuval** — PureRef tarzı görsel moodboard'u canlı çoklu referanslı yapay zeka stüdyosuyla birleştiriyor:
+
+- **Akıcı Kaydırma ve İmleç Odaklı Yakınlaştırma**: tekerlekle yakınlaştırma (`35%–240%`), boş alandan sürükleyerek kaydırma, `0` tuşuyla görünüme sığdırma, otomatik «Düzenle» ve tam ekran **Odak Tuval** modu
+- **Sürüklenebilir ve Boyutlandırılabilir Kartlar**: her kart gönderim sırasını (`1 / 2 / 3`) ve açıyı gösterir, 8px ızgaraya hizalanarak sürüklenir, köşe tutamacından boyutlandırılır ve hızlı işlem çubuğu (değiştir / açı / ayna / kaldır) sunar
+- **İsteme Bağlı Sanat Yönetimi Notları**: boş tuvale çift tıklayın veya `+ Not` ile ışık, kadraj ve atmosfer notları ekleyin — `↳ İstem` açıkken notlarınız canlı olarak isteme eklenir ve otomatik bağlanır
+- **Semantik Bézier Kablolar ve Canlı Çıktı Çerçevesi**: akıcı eğri kablolar tüm referansları seçili en-boy oranına göre değişen **Çıktı Çerçevesi**ne bağlar; üretilen görseller yan yana yineleme ve tek tıkla **Orijinal olarak kullan** için doğrudan tuvale sabitlenir
+- **Stüdyo Tarifleri ve Çoklu Ekosistem Dışa Aktarımı**: tekrar kullanılan kombinasyonları adlandırılmış **Tarifler** olarak kaydedin (**Pozu koru** ile yalnızca karakter/kıyafet değiştirin & JSON yedekleyin); **12 stil**, **9 kamera çekimi**, **negatif istem**, **panoya PNG kopyalama** ve **Midjourney / SD·NovelAI / JSON** dışa aktarımı sunar
+
+---
+
+### Yan Yana Referans Karşılaştırma (2–4 Öğe) · 3 Ton Notan ve Silüet Kontrolü
+
+<p align="center">
+  <img src="docs/compare-en.jpg" alt="Eşzamanlı kompozisyon ızgarası, ayna, Notan, silüet ve satır içi açı değiştiricili 4'lü yan yana referans karşılaştırma stüdyosu" width="900">
+</p>
 
 <p align="center">
   <img src="docs/lightbox-en.jpg" alt="Canlı çizgi sanatı ve derinlik bölünmüş karşılaştırmalı ve kompozisyon ızgaralı sanatçı ışık kutusu stüdyosu" width="900">
 </p>
 
-Her poz, birebir aynı kamera açısından bir **çizgi eskizi** ve **eşleşen derinlik haritasıyla** birlikte gelir. Herhangi bir kartı rozetinden olduğu yerde çevirin veya yerleşik sanatçı araçlarıyla incelemek için ışık kutusunu açın:
+Her poz, birebir aynı kamera açısından bir **çizgi eskizi** ve **eşleşen derinlik haritasıyla** gelir. Kartları yerinde çevirin, **2–4 referansı yan yana karşılaştırın** (toplu seçim, yüzen panel veya `⌘K` üzerinden) ya da ışık kutusunda inceleyin:
 
 - **`Z` / Çift tıklama**: Kıvrımlar, eller ve perspektif ayrıntıları için sürüklenebilir 2× yakınlaştırma
-- **`H` Ayna**: Denge ve anatomik oranları kontrol etmek için anında yatay çevirme
-- **`G` Kompozisyon Izgarası**: Üçler kuralı ile merkez eksen / çeyrek oran kılavuzları arasında geçiş
-- **`B` Gri Tonlama Değer Çalışması ve Otomatik Renk Paleti**: Ton çalışması için gri tonlamaya geçin ve renkli fotoğraflardan en fazla 5 gerçek `#HEX` renk örneği çıkarın (tek tıkla kopyalayın)
+- **`H` Ayna ve `G` Kompozisyon Izgarası**: Denge, simetri ve üçler kuralı / merkez eksen kılavuzları (karşılaştırmada tüm kartlarla eşzamanlı)
+- **`B` Gri Ton / 3 Ton Notan ve Otomatik Renk Paleti**: Gri ton → 3 ton Notan değer blokları → Kapalı arasında geçiş yapın; renkli fotoğraflardan 5 gerçek `#HEX` örneği çıkarın (tek tıkla kopyalayın)
+- **`U` Silüet Kontrolü**: Saf SVG filtresiyle silüet okunabilirliğini anında kontrol edin (harici görsellerde CORS sorunsuz, derinlik haritalarında otomatik ters)
 - **`V` Bölünmüş Karşılaştırma**: Aynı açıdaki çizgi sanatı ile derinlik haritası arasında canlı perde sürükleyin
 
 ---
-
-### Yaratıcı Stüdyo · Numaralı Referans Panosu ve Sanal Deneme
-
-<p align="center">
-  <img src="docs/studio-en.jpg" alt="Numaralı referans panosu kartları ve kamera açısı rozetleriyle yaratıcı stüdyo" width="900">
-</p>
 
 <table>
   <tr>
@@ -65,12 +79,12 @@ Her poz, birebir aynı kamera açısından bir **çizgi eskizi** ve **eşleşen 
     <td width="33.3%" valign="top">
       <img src="docs/dark-en.jpg" alt="Koyu mod galeri ve yüzen çalışma alanı paneli"><br>
       <b>Koyu Tuval ve Yüzen Çalışma Alanı</b><br>
-      <sub>Galeriden ayrılmadan referans toplayın, panelde istemleri düzenleyin ve anında görsel oluşturun.</sub>
+      <sub>Galeriden ayrılmadan referans toplayın, yan yana karşılaştırın, istemleri düzenleyin ve anında görsel oluşturun.</sub>
     </td>
     <td width="33.3%" valign="top">
       <img src="docs/mobile-en.jpg" alt="Mobilde dokunmatik gezinme ve kart çevirme"><br>
       <b>Dokunmatik ve Mobil İçin Tasarlandı</b><br>
-      <sub>Telefonda pozları çevirin, açıları değiştirin, setler oluşturun ve geçmişi rahatça inceleyin.</sub>
+      <sub>320px ekranlarda dahi taşmasız kompakt stüdyo ile poz çevirme, açı değiştirme ve geçmiş inceleme akıcı çalışır.</sub>
     </td>
   </tr>
 </table>
@@ -78,22 +92,22 @@ Her poz, birebir aynı kamera açısından bir **çizgi eskizi** ve **eşleşen 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <b>Numaralı Pano ve Tek Tıkla Moodboard PNG Dışa Aktarımı</b><br>
-      Her kart, istemdeki <code>image 1 / 2 / 3</code> ile eşleşen gönderim sırasını (<code>1 / 2 / 3</code>) ve kamera açısını gösterir. Görünümleri karıştırın, Geri Al ile temizleyin ve Midjourney, Kling, PureRef veya paylaşım için hazır <b>yüksek çözünürlüklü referans sayfası PNG'si dışa aktarın</b>.
-    </td>
-    <td width="50%" valign="top">
       <b>Tam Ekran Hızlı Eskiz Stüdyosu</b><br>
-      Mevcut filtrelenmiş galerinizden dikkat dağıtmayan zamanlayıcılı bir pratik oturumu başlatın: <code>30s / 60s / 2m / 5m</code> zamanlayıcılar, <code>5 / 10 / 20 / Sınırsız</code> desteler, isteğe bağlı uyarı sesi, ayna / ızgara / gri tonlama / derinlik çevirme araçları ve tıklanabilir oturum özeti.
+      Mevcut filtrelenmiş galerinizden dikkat dağıtmayan zamanlayıcılı bir pratik oturumu başlatın: <code>30s / 60s / 2m / 5m</code> zamanlayıcılar, <code>5 / 10 / 20 / Sınırsız</code> desteler, isteğe bağlı uyarı sesi, ayna / ızgara / 3 ton Notan / silüet / derinlik araçları ve tıklanabilir oturum özeti.
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <b>Referans İzlenebilirliğine Sahip Yerel Geçmiş</b><br>
       Oluşturulan çıktılar tarayıcınızın IndexedDB depolamasında kalır; mod filtreleri (Deneme / Oluşturma), istem/model arama, ışık kutusu içinde kullanılan tam referansların tıklanabilir küçük resimleri, tekli indirme ve toplu ZIP dışa aktarımı sunar.
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <b>Genel Komut Paleti (⌘K) ve Hızlı Seçici</b><br>
-      12 kitaplığın tamamına atlamak, arama yapmak, Eskiz Stüdyosu'nu başlatmak veya tema ve dil değiştirmek için her yerden <code>⌘K</code> / <code>Ctrl+K</code> tuşlarına basın; stüdyo seçicisi kategori etiketleri, yalnızca Favoriler filtresi ve sürükle-bırak yükleme ekler.
+      12 kitaplık, sonsuz tuval araçları, Tarifler, Karşılaştırma, Eskiz Stüdyosu veya tema/dil değiştirmek için her yerden <code>⌘K</code> / <code>Ctrl+K</code> tuşlarına basın; seçici kategori etiketleri, yalnızca Favoriler ve sürükle-bırak yükleme sunar.
+    </td>
+    <td width="50%" valign="top">
+      <b>5 Dilli Arayüz ve Hesapsız Gizlilik</b><br>
+      Çince, İngilizce, Japonca, Vietnamca ve Türkçe arayüz desteği (istem dilinden bağımsız); favoriler, tarifler, tuval düzeni ve API anahtarları yalnızca tarayıcınızda saklanır.
     </td>
   </tr>
 </table>
@@ -104,7 +118,7 @@ Her poz, birebir aynı kamera açısından bir **çizgi eskizi** ve **eşleşen 
 
 | Grup | Kitaplıklar | Öğe | Öne Çıkanlar |
 | :--- | :--- | :---: | :--- |
-| **Hareket** | Pozlar · Derinlik pozları | `288` × 2 | Eşleştirilmiş çizgi eskizleri ve derinlik haritaları, çoklu açılar, kart içi çevirme ve ışık kutusunda bölünmüş karşılaştırma |
+| **Hareket** | Pozlar · Derinlik pozları | `288` × 2 | Eşleştirilmiş çizgi eskizleri ve derinlik haritaları, çoklu açılar, kart içi çevirme, yan yana karşılaştırma ve bölünmüş perde |
 | **İnsan** | Portreler · İfadeler · Saç stilleri | `1.499` / `95` / `122` | CC0 kurgusal portreler, ICT-FaceKit ifade yoğunluğu filtreleri, çok renkli saç stili varyantları |
 | **Giyim** | Kıyafetler · Anime kıyafetleri · Tarihsel kıyafetler | `1.407` / `1.760` / `57` | Modern, anime ve dönem kıyafetlerini kapsayan görsel renk örnekleri ve parça filtreleri |
 | **Ortam** | Sahneler · Aydınlatma · Aksesuarlar · Mobilya | `64` / `50` / `32` / `41` | Tam sahne kompozisyonu için çok açılı mekanlar, ışık kurulumları, aksesuarlar ve mobilyalar |
@@ -115,8 +129,8 @@ Her poz, birebir aynı kamera açısından bir **çizgi eskizi** ve **eşleşen 
 
 | Mod | En Uygun Kullanım | Nasıl Çalışır |
 | :--- | :--- | :--- |
-| **Bulut API Anahtarı** | En hızlı kurulum ve en güçlü çoklu görsel modelleri | OpenAI, Gemini, Seedream veya herhangi bir OpenAI / Gemini / xAI uyumlu aracı uç noktaya bağlanın. Doğrudan tarayıcınızdan veya site proxy'si üzerinden gönderin (özel uç noktalar için `http`/`https` ve tüm portlar desteklenir). |
-| **Yerel Motor** | Tam gizlilik ve sıfır API maliyeti | Kendi makinenizde çalışan **ComfyUI** veya **stable-diffusion.cpp** (`sd-server`) sunucusuna bağlanın — görseller cihazınızdan hiç çıkmaz. Yerleşik tek referanslı ve özel çok referanslı ComfyUI API iş akışlarını destekler. [Kurulum kılavuzu →](docs/local-engines.md) |
+| **Bulut API Anahtarı** | En hızlı kurulum ve 2026 çoklu görsel modelleri | OpenAI (`gpt-image-2.5` / `1`), Gemini (`gemini-nano-banana-2.1` / `3.1`), Seedream `5.5 / 5.0` veya **5 tek tıkla aktarıcı ön ayarına** (xAI Grok, FLUX.2, Qwen-Image, Gemini Aktarıcı, Yerel Ağ Geçidi) bağlanın. Doğrudan veya site proxy'si üzerinden (`http`/`https`, tüm portlar). |
+| **Yerel Motor** | Tam gizlilik ve sıfır API maliyeti | Makinenizdeki **ComfyUI** veya **stable-diffusion.cpp** (`sd-server`) sunucusuna bağlanın. img2img, **ControlNet Depth** ve **3 referanslı Qwen-Image-Edit** ComfyUI şablonlarıyla birlikte gelir. [Kurulum kılavuzu →](docs/local-engines.md) |
 | **Yapay Zeka Ajanı (MCP)** | Codex / Claude içinde otomatik referans arama | Ajanınızın 12 kitaplıkta arama yapması, tam açıları seçmesi ve görsel bağlantılı özetler hazırlaması için salt okunur bir stdio MCP sunucusu ve referans seçme yeteneği içerir. [MCP kılavuzu →](mcp/README.md) |
 
 ```sh
@@ -142,7 +156,7 @@ npm start
 `http://127.0.0.1:8787/` adresini açın. Gezinme, favoriler ve kopyalama için hesap veya API anahtarı gerekmez; kataloglar ilk açılışta herkese açık siteden, görseller ise talep üzerine yüklenir.
 
 - **Hesap yok**: kayıt yok, sunucu tarafında izleme yok
-- **Tarayıcıda yerel durum**: favoriler, ayarlar ve API anahtarları `localStorage` içinde; geçmiş IndexedDB içinde saklanır
+- **Tarayıcıda yerel durum**: favoriler, tarifler, tuval düzeni, ayarlar ve API anahtarları `localStorage` içinde; geçmiş IndexedDB içinde saklanır
 - **Temiz kaldırma**: site verilerini temizlemek tüm yerel verileri anında siler
 
 <details>
@@ -150,17 +164,17 @@ npm start
 
 | Tuş | İşlem |
 | :---: | :--- |
-| `⌘K` / `Ctrl+K` | Genel Komut Paleti'ni aç (kitaplıklar, arama, Eskiz Stüdyosu, ayarlar) |
+| `⌘K` / `Ctrl+K` | Genel Komut Paleti'ni aç (kitaplıklar, sonsuz tuval, tarifler, karşılaştırma, eskiz) |
 | `/` | Aramaya odaklan |
 | `R` | Rastgele bir referans seç |
 | `T` | Açık / koyu temayı değiştir (galeri ve ışık kutusunda çalışır) |
 | `L` | Referans açıklama dilini değiştir (ZH / EN) |
 | `1` – `9` | Kitaplıklar arasında geçiş yap |
 | `←` `→` / `↑` `↓` | Işık kutusu: önceki / sonraki öğe, kamera açısını değiştir |
-| `Z` / `H` / `G` / `B` / `V` | Işık kutusu: 2× yakınlaştırma / ayna / kompozisyon ızgarası / gri tonlama değer kontrolü / bölünmüş derinlik karşılaştırması |
-| `Space` | Eskiz Stüdyosu: zamanlayıcıyı duraklat / devam ettir |
+| `Z` / `H` / `G` / `B` / `U` / `V` | Işık kutusu / Karşılaştırma: 2× yakınlaştırma / ayna / ızgara / gri ton & 3 ton Notan / silüet / derinlik |
+| `0` / `Space` + sürükle | Sonsuz Tuval: görünüme sığdır / kaydır (`Space` Eskiz Stüdyosu'nda duraklatır/devam ettirir) |
 | `F` / `A` / `C` / `S` | Işık kutusu: favorilere ekle / sete ekle / istemi kopyala / bağlantıyı paylaş |
-| `Esc` | Işık kutusunu, Eskiz Stüdyosu'nu, Komut Paleti'ni veya pencereyi kapat |
+| `Esc` | Işık kutusunu, Karşılaştırma'yı, Tarifler'i, Eskiz'i, Komut Paleti'ni kapat veya Odak modundan çık |
 
 </details>
 
@@ -171,14 +185,14 @@ npm start
 Tamamen statik mimari: **saf JS + Python derleme + Cloudflare Pages** (framework yok, bundler yok). Varlık kurulumu, derleme adımları ve dağıtım kontrolleri için [AGENTS.md](AGENTS.md) dosyasına bakın.
 
 ```sh
-# Çevrimdışı regresyon paketi (varlık arşivi olmadan doğrudan kaynak koddan çalışır)
+# Çevrimdışı regresyon paketi (14 paket — varlık arşivi olmadan doğrudan kaynak koddan çalışır)
 npm run test:offline
 
 # Tam site regresyon paketi (yerel önizleme veya staging derlemesine karşı)
 npm test
 ```
 
-Güncel sürüm **v1.4.0** (2026-11-25) · [Tam değişiklik günlüğü](CHANGELOG.md)
+Güncel sürüm **v1.5.0** (2026-11-28) · [Tam değişiklik günlüğü](CHANGELOG.md)
 
 ---
 

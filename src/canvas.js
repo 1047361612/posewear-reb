@@ -29,6 +29,9 @@
   let zenMode = false;
   let lastRefSig = '';
   let userCamera = false;
+  const outPos = new Map();
+  const activePointers = new Map();
+  let pinchState = null;
 
   const saved = LS(STORAGE_KEY) || {};
   const state = {
@@ -275,13 +278,16 @@
     const hubPos = state.hub || defaultHubPos(refsList.length);
     const hubW = hubEl.offsetWidth || HUB_W;
     const hubH = hubEl.offsetHeight || 280;
-    const targetX = hubPos.x - hubW / 2;
+    const hubLeft = hubPos.x - hubW / 2;
+    const hubRight = hubPos.x + hubW / 2;
     const targetY = hubPos.y;
     const paths = [];
     const busy = !!(api && api.isBusy());
+    let usedLeftPort = false;
+    let usedRightPort = false;
 
-    const makeCurve = (sx, sy, tx, ty, cls) => {
-      const dx = Math.max(54, Math.abs(tx - sx) * 0.48);
+    const makeHorizCurve = (sx, sy, tx, ty, cls, dir) => {
+      const dx = Math.max(54, Math.abs(tx - sx) * 0.48) * dir;
       const d = `M ${sx} ${sy} C ${sx + dx} ${sy}, ${tx - dx} ${ty}, ${tx} ${ty}`;
       return `<path class="cv-wire ${cls}${busy ? ' pulse' : ''}" d="${d}"/><circle class="cv-port ${cls}" cx="${sx}" cy="${sy}" r="3.5"/>`;
     };
@@ -291,9 +297,13 @@
       const el = cardNodeEl(entry.id);
       if (!node || !el) return;
       const w = el.offsetWidth || node.w || DEFAULT_CARD_W;
-      const sx = node.x + w / 2;
-      const sy = node.y;
-      paths.push(makeCurve(sx, sy, targetX, targetY, 'ref-wire'));
+      if (node.x > hubPos.x + hubW * 0.25) {
+        usedRightPort = true;
+        paths.push(makeHorizCurve(node.x - w / 2, node.y, hubRight, targetY, 'ref-wire', -1));
+      } else {
+        usedLeftPort = true;
+        paths.push(makeHorizCurve(node.x + w / 2, node.y, hubLeft, targetY, 'ref-wire', 1));
+      }
     });
 
     state.notes.forEach(note => {
@@ -301,36 +311,45 @@
       const el = $(`#wbCanvasNotes .cv-note[data-note-id="${CSS.escape(note.id)}"]`);
       const w = el ? el.offsetWidth : NOTE_W;
       const h = el ? el.offsetHeight : 120;
-      if (note.x + w / 2 < targetX + 16) {
-        // Left of hub: clean horizontal Bezier right into hub's left input port
-        paths.push(makeCurve(note.x + w / 2, note.y, targetX, targetY, 'note-wire'));
+      if (note.x + w / 2 < hubLeft + 16) {
+        usedLeftPort = true;
+        paths.push(makeHorizCurve(note.x + w / 2, note.y, hubLeft, targetY, 'note-wire', 1));
+      } else if (note.x - w / 2 > hubRight - 16) {
+        usedRightPort = true;
+        paths.push(makeHorizCurve(note.x - w / 2, note.y, hubRight, targetY, 'note-wire', -1));
       } else {
-        // Below/around hub: route vertically from note's top edge into hub's bottom center
+        // Above or below hub: route vertically into nearest vertical edge of hub
+        const below = note.y >= hubPos.y;
         const sx = note.x;
-        const sy = note.y - h / 2;
+        const sy = below ? note.y - h / 2 : note.y + h / 2;
         const tx = hubPos.x;
-        const ty = hubPos.y + hubH / 2;
-        const dy = Math.max(36, Math.abs(sy - ty) * 0.5);
-        const d = `M ${sx} ${sy} C ${sx} ${sy - dy}, ${tx} ${ty + dy}, ${tx} ${ty}`;
+        const ty = below ? hubPos.y + hubH / 2 : hubPos.y - hubH / 2;
+        const dy = Math.max(36, Math.abs(sy - ty) * 0.5) * (below ? -1 : 1);
+        const d = `M ${sx} ${sy} C ${sx} ${sy + dy}, ${tx} ${ty - dy}, ${tx} ${ty}`;
         paths.push(`<path class="cv-wire note-wire${busy ? ' pulse' : ''}" d="${d}"/><circle class="cv-port note-wire" cx="${sx}" cy="${sy}" r="3.5"/>`);
       }
     });
 
     // Connect pinned historical result iterations to the hub
-    resultsList.slice(1, 5).forEach((_, i) => {
-      const outEl = $(`#wbCanvasOutputs .cv-out-node[data-out-pos="${i + 1}"]`);
+    resultsList.slice(1, 5).forEach(res => {
+      const outEl = $(`#wbCanvasOutputs .cv-out-node[data-out-i="${res.index}"]`);
       if (!outEl) return;
       const ox = Number(outEl.dataset.wx || 0);
       const oy = Number(outEl.dataset.wy || 0);
       const ow = outEl.offsetWidth || 176;
-      const sx = hubPos.x + hubW / 2;
-      const tx = ox - ow / 2;
-      const dx = Math.max(40, Math.abs(tx - sx) * 0.45);
+      const rightSide = ox >= hubPos.x;
+      const sx = rightSide ? hubRight : hubLeft;
+      const tx = rightSide ? ox - ow / 2 : ox + ow / 2;
+      const dir = rightSide ? 1 : -1;
+      const dx = Math.max(40, Math.abs(tx - sx) * 0.45) * dir;
       paths.push(`<path class="cv-wire out-wire" d="M ${sx} ${targetY} C ${sx + dx} ${targetY}, ${tx - dx} ${oy}, ${tx} ${oy}"/>`);
     });
 
-    if (paths.length) {
-      paths.push(`<circle class="cv-port hub-port${busy ? ' pulse' : ''}" cx="${targetX}" cy="${targetY}" r="4.5"/>`);
+    if (usedLeftPort) {
+      paths.push(`<circle class="cv-port hub-port${busy ? ' pulse' : ''}" cx="${hubLeft}" cy="${targetY}" r="4.5"/>`);
+    }
+    if (usedRightPort) {
+      paths.push(`<circle class="cv-port hub-port${busy ? ' pulse' : ''}" cx="${hubRight}" cy="${targetY}" r="4.5"/>`);
     }
     svg.innerHTML = paths.join('');
   }
@@ -355,7 +374,7 @@
             `<button type="button" data-cv-card="flip" class="${flipped ? 'on' : ''}" title="画布镜像预览" aria-label="镜像">⇄</button>` +
             `<button type="button" data-cv-card="pick" title="替换素材" aria-label="替换">换</button>` +
             `<button type="button" data-cv-card="rm" title="移除" aria-label="移除">×</button>` +
-            `</div><span class="cv-rsz" data-cv-rsz title="拖拽调整卡片大小" aria-hidden="true"></span>`;
+            `</div><i class="cv-rsz" data-cv-rsz title="拖拽调整卡片大小" aria-hidden="true"></i>`;
 
         const styleAttr = compactMode
           ? ''
@@ -400,6 +419,15 @@
       .join('');
   }
 
+  function outputNodePos(res, idx, hubPos) {
+    const savedPos = outPos.get(res.index);
+    if (savedPos) return savedPos;
+    return {
+      x: hubPos.x + HUB_W + 38 + Math.floor(idx / 2) * 200,
+      y: hubPos.y + (idx % 2 === 0 ? -144 : 144),
+    };
+  }
+
   function renderOutputs() {
     const box = $('#wbCanvasOutputs');
     if (!box) return;
@@ -415,13 +443,14 @@
 
     const tags = [meta.styleLabel, meta.shotLabel, meta.ar !== 'auto' ? meta.ar : ''].filter(Boolean);
     const previewInner = latest
-      ? `<img src="${esc(latest.url)}" alt="最新生成结果" draggable="false">`
+      ? `<img src="${esc(latest.url)}" alt="最新生成结果" data-out-act="view" data-out-i="${latest.index}" draggable="false">`
       : `<div class="cv-hub-wire" style="width:${dims.w}px;height:${dims.h}px"><span>${meta.ar === 'auto' ? '3:4' : esc(meta.ar)}</span><small>${refsList.length} 项输入 · ${meta.jobs} 张</small></div>`;
 
     const hubActions = latest
       ? `<div class="cv-hub-acts">` +
         `<button type="button" class="sm ghost" data-out-act="view" data-out-i="${latest.index}">对比</button>` +
         `<button type="button" class="sm ghost" data-out-act="use" data-out-i="${latest.index}">当原图</button>` +
+        `<button type="button" class="sm ghost cv-hub-dl" data-out-act="dl" data-out-i="${latest.index}" title="下载成品" aria-label="下载成品">↓</button>` +
         `<button type="button" class="sm pri" data-hub-go${meta.canGo && !meta.busy ? '' : ' disabled'}>${meta.busy ? '生成中…' : '再生成'}</button>` +
         `</div>`
       : `<div class="cv-hub-acts">` +
@@ -443,12 +472,11 @@
     const extraOutputs = resultsList
       .slice(1, 5)
       .map((res, idx) => {
-        const wx = hubPos.x + HUB_W + 34 + Math.floor(idx / 2) * 196;
-        const wy = hubPos.y + (idx % 2 === 0 ? -110 : 122);
-        const posStyle = compactMode ? '' : ` style="left:${wx}px;top:${wy}px;width:176px"`;
+        const p = outputNodePos(res, idx, hubPos);
+        const posStyle = compactMode ? '' : ` style="left:${p.x}px;top:${p.y}px;width:176px"`;
         return (
-          `<article class="cv-out-node" data-out-pos="${idx + 1}" data-wx="${wx}" data-wy="${wy}"${posStyle}>` +
-          `<img src="${esc(res.url)}" alt="生成结果 ${res.index + 1}" draggable="false">` +
+          `<article class="cv-out-node" data-out-pos="${idx + 1}" data-out-i="${res.index}" data-wx="${p.x}" data-wy="${p.y}"${posStyle}>` +
+          `<img src="${esc(res.url)}" alt="生成结果 ${res.index + 1}" data-out-act="view" data-out-i="${res.index}" draggable="false">` +
           `<div class="cv-out-bar">` +
           `<small>#${res.index + 1}</small>` +
           `<button type="button" class="sm ghost" data-out-act="view" data-out-i="${res.index}">对比</button>` +
@@ -459,7 +487,20 @@
       .join('');
 
     box.innerHTML = hubHtml + extraOutputs;
+    syncMeta();
+  }
 
+  function syncMeta() {
+    if (!api) return;
+    const meta = api.getMeta();
+    const latest = resultsList[0] || null;
+    const hubGo = $('#wbCanvasOutputs [data-hub-go]');
+    if (hubGo) {
+      hubGo.disabled = !meta.canGo || meta.busy;
+      hubGo.textContent = meta.busy ? '生成中…' : latest ? '再生成' : '从画布生成';
+    }
+    const dot = $('#wbCanvasOutputs .cv-hub-dot');
+    if (dot) dot.classList.toggle('busy', !!meta.busy);
     const zenInfo = $('#wbZenInfo');
     if (zenInfo) zenInfo.textContent = `${refsList.length} 项参考 · ${meta.styleLabel || '默认'}${meta.ar !== 'auto' ? ' · ' + meta.ar : ''}`;
     const zenGo = $('#wbZenGo');
@@ -467,6 +508,7 @@
       zenGo.disabled = !meta.canGo || meta.busy;
       zenGo.textContent = meta.busy ? '生成中…' : '生成';
     }
+    if ($('#wbCanvasWires')?.childElementCount) scheduleWires();
   }
 
   function updateHud() {
@@ -475,7 +517,13 @@
     const tools = $('#wbCanvasTools');
     const zoomBar = $('#wbCanvasZoom');
     const hideTools = compactMode && isSample && !state.notes.length;
-    if (tools) tools.hidden = hideTools;
+    if (tools) {
+      tools.hidden = hideTools;
+      const spatialOnly = compactMode || (isSample && !state.notes.length);
+      tools.querySelectorAll('[data-cv-act="tidy"], [data-cv-act="fit"], [data-cv-act="wires"]').forEach(b => {
+        b.hidden = spatialOnly;
+      });
+    }
     if (zoomBar) zoomBar.hidden = compactMode;
     const wireBtn = $('#wbCanvasTools [data-cv-act="wires"]');
     if (wireBtn) {
@@ -502,7 +550,11 @@
       boxes.push([pos.x - w / 2, pos.y - h / 2, pos.x + w / 2, pos.y + h / 2]);
     });
     if (!isSample && state.hub) {
-      boxes.push([state.hub.x - HUB_W / 2, state.hub.y - 150, state.hub.x + HUB_W / 2, state.hub.y + 150]);
+      boxes.push([state.hub.x - HUB_W / 2, state.hub.y - 160, state.hub.x + HUB_W / 2, state.hub.y + 160]);
+      resultsList.slice(1, 5).forEach((res, idx) => {
+        const p = outputNodePos(res, idx, state.hub);
+        boxes.push([p.x - 92, p.y - 135, p.x + 92, p.y + 135]);
+      });
     }
     state.notes.forEach(n => {
       boxes.push([n.x - NOTE_W / 2, n.y - 68, n.x + NOTE_W / 2, n.y + 68]);
@@ -628,6 +680,7 @@
 
   function tidy() {
     userCamera = false;
+    outPos.clear();
     ensurePositions(true);
     renderCards();
     renderNotes();
@@ -645,10 +698,11 @@
     state.scale = 1;
     lastRefSig = '';
     userCamera = false;
+    outPos.clear();
     persist();
   }
 
-  // ---------- Pointer Interactions (Pan / Drag Node / Resize / Drag Hub / Drag Note) ----------
+  // ---------- Pointer Interactions (Pan / Drag Node / Resize / Drag Hub / Drag Note / Drag Output / Pinch) ----------
   function bindEvents() {
     const vp = $('#wbCanvasVp');
     const ph0 = $('#wbPh0');
@@ -658,6 +712,24 @@
 
     vp.addEventListener('pointerdown', e => {
       if (compactMode || e.button === 2) return;
+      if (e.pointerType === 'touch') {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          drag = null;
+          const pts = [...activePointers.values()];
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          const r = vp.getBoundingClientRect();
+          pinchState = {
+            dist,
+            scale: state.scale,
+            tx: state.tx,
+            ty: state.ty,
+            mx: (pts[0].x + pts[1].x) / 2 - r.left,
+            my: (pts[0].y + pts[1].y) / 2 - r.top,
+          };
+          return;
+        }
+      }
       if (e.target.closest('button, textarea, input, select, a')) return;
 
       // Resize card handle
@@ -695,6 +767,16 @@
         return;
       }
 
+      // Drag pinned generated output iteration
+      const outNode = !spaceHeld ? e.target.closest('.cv-out-node') : null;
+      if (outNode) {
+        const outIdx = Number(outNode.dataset.outI || 0);
+        const ox = Number(outNode.dataset.wx || 0);
+        const oy = Number(outNode.dataset.wy || 0);
+        drag = { kind: 'out', pointerId: e.pointerId, outIdx, el: outNode, sx: e.clientX, sy: e.clientY, ox, oy, moved: false };
+        return;
+      }
+
       // Drag Spatial Reference Card (unless Space held -> pan canvas)
       const card = !spaceHeld && !isSample ? e.target.closest('.board-card') : null;
       if (card) {
@@ -714,6 +796,26 @@
     });
 
     const onPointerMove = e => {
+      if (e.pointerType === 'touch' && activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinchState && activePointers.size === 2) {
+          const pts = [...activePointers.values()];
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          const r = vp.getBoundingClientRect();
+          const mx = (pts[0].x + pts[1].x) / 2 - r.left;
+          const my = (pts[0].y + pts[1].y) / 2 - r.top;
+          const { w, h } = vpMetrics();
+          const next = clamp(Math.round(pinchState.scale * (dist / pinchState.dist) * 100) / 100, MIN_SCALE, MAX_SCALE);
+          const wx = (pinchState.mx - w / 2 - pinchState.tx) / pinchState.scale;
+          const wy = (pinchState.my - h / 2 - pinchState.ty) / pinchState.scale;
+          state.scale = next;
+          state.tx = mx - w / 2 - wx * next;
+          state.ty = my - h / 2 - wy * next;
+          userCamera = true;
+          applyCamera();
+          return;
+        }
+      }
       if (!drag) return;
       const dx = e.clientX - drag.sx;
       const dy = e.clientY - drag.sy;
@@ -761,10 +863,27 @@
         drag.el.style.left = state.hub.x + 'px';
         drag.el.style.top = state.hub.y + 'px';
         scheduleWires();
+      } else if (drag.kind === 'out') {
+        drag.el.classList.add('dragging');
+        const nx = snap(drag.ox + dx / state.scale);
+        const ny = snap(drag.oy + dy / state.scale);
+        outPos.set(drag.outIdx, { x: nx, y: ny });
+        drag.el.dataset.wx = String(nx);
+        drag.el.dataset.wy = String(ny);
+        drag.el.style.left = nx + 'px';
+        drag.el.style.top = ny + 'px';
+        scheduleWires();
       }
     };
 
     const endDrag = e => {
+      if (e.pointerType === 'touch') {
+        activePointers.delete(e.pointerId);
+        if (pinchState && activePointers.size < 2) {
+          pinchState = null;
+          persist();
+        }
+      }
       if (!drag) return;
       if (drag.moved) {
         suppressClickUntil = performance.now() + 180;
@@ -788,9 +907,9 @@
       }
     });
 
-    // Prevent click from triggering picker right after dragging a card
+    // Prevent click from triggering picker or lightbox right after dragging a card/output
     vp.addEventListener('click', e => {
-      if (performance.now() < suppressClickUntil && e.target.closest('.board-card')) {
+      if (performance.now() < suppressClickUntil && e.target.closest('.board-card, .cv-out-node')) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -805,13 +924,26 @@
       addNote(wx, wy);
     });
 
-    // Cursor-centered smooth wheel zoom
+    // Figma-grade cursor-centered continuous wheel/pinch zoom + trackpad horizontal/diagonal pan
     vp.addEventListener('wheel', e => {
       if (compactMode) return;
       if (e.target.closest('textarea')) return;
       e.preventDefault();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 240 : 1;
+      const dx = e.deltaX * unit;
+      const dy = e.deltaY * unit;
+      if (!e.ctrlKey && !e.metaKey && Math.abs(dx) > 0) {
+        state.tx -= dx;
+        state.ty -= dy;
+        userCamera = true;
+        applyCamera();
+        persist();
+        return;
+      }
       const r = vp.getBoundingClientRect();
-      const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+      const pinch = e.ctrlKey || e.metaKey;
+      const sensitivity = pinch ? 0.0085 : 0.0014;
+      const factor = Math.exp(-clamp(dy, -140, 140) * sensitivity);
       zoomBy(factor, e.clientX - r.left, e.clientY - r.top);
     }, { passive: false });
 
@@ -904,6 +1036,7 @@
         const i = Number(outActBtn.dataset.outI || 0);
         if (act === 'view') api?.viewResult(i);
         else if (act === 'use') api?.useResultAsPerson(i);
+        else if (act === 'dl') api?.downloadResult?.(i);
       }
     });
 
@@ -932,25 +1065,40 @@
       }
       if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.code === 'Space') {
+        if (!ae || !/^(BUTTON|A|SUMMARY)$/.test(ae.tagName) && ae.getAttribute?.('role') !== 'button') {
+          e.preventDefault();
+        }
         spaceHeld = true;
         vp.classList.add('space');
       } else if (e.key === '0') {
+        userCamera = false;
         fitToView(true);
       }
     });
+    const clearSpace = () => {
+      if (!spaceHeld) return;
+      spaceHeld = false;
+      vp.classList.remove('space');
+    };
     addEventListener('keyup', e => {
-      if (e.code === 'Space') {
-        spaceHeld = false;
-        vp.classList.remove('space');
-      }
+      if (e.code === 'Space') clearSpace();
     });
+    addEventListener('blur', clearSpace);
 
-    // Re-sync compact mode & camera on window resize
+    // Re-sync compact mode, camera & wires on viewport resize or hidden-to-visible tab switch
     let resizeRaf = 0;
-    addEventListener('resize', () => {
+    let lastVpW = 0;
+    const handleResize = () => {
       if (resizeRaf || !document.body.classList.contains('studio')) return;
       resizeRaf = requestAnimationFrame(() => {
         resizeRaf = 0;
+        const rect = vp.getBoundingClientRect();
+        if (!rect.width && !rect.height) {
+          lastVpW = 0;
+          return;
+        }
+        const revealed = lastVpW === 0 && rect.width > 0;
+        lastVpW = rect.width;
         const nextCompact = isCompactViewport();
         if (nextCompact !== compactMode) {
           compactMode = nextCompact;
@@ -960,10 +1108,31 @@
           renderOutputs();
           updateHud();
         }
-        applyCamera();
+        if (revealed && !compactMode && !userCamera && !isSample && refsList.length > 0) {
+          const { w, h } = vpMetrics();
+          const needsFit = refsList.some(entry => {
+            const p = state.nodes[entry.id];
+            if (!p) return false;
+            const hw = (p.w || DEFAULT_CARD_W) / 2;
+            const hh = Math.round(hw * 1.48);
+            const sx1 = w / 2 + state.tx + (p.x - hw) * state.scale;
+            const sx2 = w / 2 + state.tx + (p.x + hw) * state.scale;
+            const sy1 = h / 2 + state.ty + (p.y - hh) * state.scale;
+            const sy2 = h / 2 + state.ty + (p.y + hh) * state.scale;
+            return sx1 < 16 || sx2 > w - 16 || sy1 < 44 || sy2 > h - 44;
+          });
+          if (needsFit) fitToView(false);
+          else applyCamera();
+        } else {
+          applyCamera();
+        }
         scheduleWires();
       });
-    });
+    };
+    addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(handleResize).observe(vp);
+    }
   }
 
   function init(studioApi) {
@@ -977,6 +1146,7 @@
   window.PoseWearCanvas = {
     init,
     sync,
+    syncMeta,
     tidy,
     fitToView,
     addNote,

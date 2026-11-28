@@ -688,19 +688,24 @@
     }
   };
 
-  function updateStart() {
+  function missingRequirements() {
     const ready =
       allSelectedCount() ||
       $('#wbExtra').value.trim() ||
       (window.PoseWearCanvas?.linkedNotesText?.() || '') ||
       (W.dirty && $('#wbPrompt').value.trim()) ||
       (isGen() && W.char === 'custom' && W.charTxt.trim());
-    const need = ready ? [] : ['选择素材或输入提示词'];
+    return ready ? [] : ['选择素材或输入提示词'];
+  }
+
+  function updateStart() {
+    const need = missingRequirements();
     const button = $('#wbGo');
     if (!W.busy) {
       button.disabled = !!need.length;
       button.title = need.length ? '请先' + need.join('、') : '';
     }
+    window.PoseWearCanvas?.syncMeta?.();
     return need;
   }
 
@@ -1644,6 +1649,7 @@
     clearInterval(tick);
     if (!on) { render(); return; }
     go.textContent = '生成中…';
+    window.PoseWearCanvas?.syncMeta?.();
     const started = Date.now();
     const update = () => {
       progress.max = total;
@@ -2012,14 +2018,15 @@
     }
     e.target.value = '';
   };
-  $('#wbDl').onclick = () => {
-    const r = W.results[W.ri];
+  function downloadResult(idx) {
+    const r = W.results[idx];
     if (!r) return;
     const link = document.createElement('a');
     link.href = U(r.after);
-    link.download = `posewear-${r.mode === 'gen' ? 'gen' : 'tryon'}-${stamp(new Date(r.t))}-${String(W.ri + 1).padStart(2, '0')}.png`;
+    link.download = `posewear-${r.mode === 'gen' ? 'gen' : 'tryon'}-${stamp(new Date(r.t || Date.now()))}-${String(idx + 1).padStart(2, '0')}.png`;
     link.click();
-  };
+  }
+  $('#wbDl').onclick = () => downloadResult(W.ri);
   async function useResultAsPerson(idx) {
     const r = W.results[idx];
     if (!r) return;
@@ -2438,6 +2445,7 @@
     generate: () => run(),
     viewResult: idx => show(idx),
     useResultAsPerson,
+    downloadResult,
     isBusy: () => !!W.busy,
     getMeta: () => {
       const style = STYLES.find(s => s[0] === W.style) || STYLES[0];
@@ -2450,7 +2458,7 @@
         styleLabel: style[1],
         shotLabel,
         jobs: nJobs(),
-        canGo: !updateStart().length,
+        canGo: !missingRequirements().length,
         busy: !!W.busy,
       };
     },
@@ -2471,8 +2479,10 @@
       try {
         await init();
         render();
-        if (!W.results.length) loadExample();
-        requestAnimationFrame(() => window.PoseWearCanvas?.fitToView(false));
+        if (!W.results.length) {
+          await loadExample();
+          if (!allSelectedCount()) requestAnimationFrame(() => window.PoseWearCanvas?.fitToView(false));
+        }
       } catch {
         toast('试穿台选材加载失败，请重新打开后再试');
       }

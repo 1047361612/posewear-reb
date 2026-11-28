@@ -113,7 +113,7 @@
           `<div class="rcp-thumbs">${thumbs || '<span class="rcp-ph">Aa</span>'}</div>` +
           `<div class="rcp-meta">` +
           `<b class="recipe-name" title="${esc(r.name)}">${esc(r.name)}</b>` +
-          `<small>${count ? `${count} 项参考` : '纯提示词'}${r.ar && r.ar !== 'auto' ? ' · ' + esc(r.ar) : ''} · ${esc(stamp)}</small>` +
+          `<small><span>${count ? `${count} 项参考` : '纯提示词'}</span>${r.ar && r.ar !== 'auto' ? ' · ' + esc(r.ar) : ''} · ${esc(stamp)}</small>` +
           `</div>` +
           `<div class="rcp-act">` +
           `<button type="button" class="sm pri" data-rcp-load="${esc(r.id)}">载入</button>` +
@@ -228,41 +228,70 @@
     window.APP?.toast(`已导出 ${recipes.length} 个方案`);
   }
 
+  function sanitizeSlot(arr, maxLen, allowTuple) {
+    if (!Array.isArray(arr)) return [];
+    const out = [];
+    for (const entry of arr) {
+      if (out.length >= maxLen) break;
+      if (typeof entry === 'string' && entry.length > 0 && entry.length <= 80) {
+        out.push(entry);
+      } else if (
+        allowTuple &&
+        Array.isArray(entry) &&
+        typeof entry[0] === 'string' &&
+        entry[0].length > 0 &&
+        entry[0].length <= 80
+      ) {
+        const ai = Number.isInteger(entry[1]) && entry[1] >= 0 && entry[1] < 32 ? entry[1] : 0;
+        out.push([entry[0], ai]);
+      }
+    }
+    return out;
+  }
+
   async function importJson(file) {
     if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      window.APP?.toast('导入失败：文件格式不正确');
+      return;
+    }
     try {
       const parsed = JSON.parse(await file.text());
-      const incoming = Array.isArray(parsed.recipes) ? parsed.recipes : Array.isArray(parsed) ? parsed : null;
+      const incoming = Array.isArray(parsed?.recipes) ? parsed.recipes : Array.isArray(parsed) ? parsed : null;
       if (!incoming) throw Error('invalid');
       const existingIds = new Set(recipes.map(r => r.id));
       let added = 0;
-      for (const item of incoming) {
-        if (!item || typeof item.name !== 'string' || !item.refs || typeof item.refs !== 'object') continue;
-        const id = typeof item.id === 'string' && !existingIds.has(item.id)
+      for (const item of incoming.slice(0, MAX_RECIPES)) {
+        if (!item || typeof item.name !== 'string' || !item.name.trim() || !item.refs || typeof item.refs !== 'object') continue;
+        const id = typeof item.id === 'string' && item.id.length <= 64 && !existingIds.has(item.id)
           ? item.id
           : 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
         existingIds.add(id);
         recipes.unshift({
           id,
-          name: item.name.slice(0, 48),
-          t: Number(item.t) || Date.now(),
+          name: item.name.trim().slice(0, 48),
+          t: Number.isFinite(Number(item.t)) && Number(item.t) > 0 ? Number(item.t) : Date.now(),
           mode: item.mode === 'tryon' ? 'tryon' : 'gen',
-          style: typeof item.style === 'string' ? item.style : 'keep',
-          shot: typeof item.shot === 'string' ? item.shot : 'auto',
-          ar: typeof item.ar === 'string' ? item.ar : 'auto',
+          style: typeof item.style === 'string' ? item.style.slice(0, 32) : 'keep',
+          shot: typeof item.shot === 'string' ? item.shot.slice(0, 32) : 'auto',
+          ar: typeof item.ar === 'string' ? item.ar.slice(0, 16) : 'auto',
           pl: item.pl === 'zh' ? 'zh' : 'en',
-          extra: typeof item.extra === 'string' ? item.extra : '',
-          neg: typeof item.neg === 'string' ? item.neg : '',
-          prompt: typeof item.prompt === 'string' ? item.prompt : null,
+          extra: typeof item.extra === 'string' ? item.extra.slice(0, 1000) : '',
+          neg: typeof item.neg === 'string' ? item.neg.slice(0, 1000) : '',
+          prompt: typeof item.prompt === 'string' ? item.prompt.slice(0, 4000) : null,
           refs: {
-            r: Array.isArray(item.refs.r) ? item.refs.r : [],
-            g: Array.isArray(item.refs.g) ? item.refs.g : [],
-            p: Array.isArray(item.refs.p) ? item.refs.p : [],
-            e: Array.isArray(item.refs.e) ? item.refs.e : [],
-            x: Array.isArray(item.refs.x) ? item.refs.x : [],
+            r: sanitizeSlot(item.refs.r, 3, false),
+            g: sanitizeSlot(item.refs.g, 2, true),
+            p: sanitizeSlot(item.refs.p, 6, true),
+            e: sanitizeSlot(item.refs.e, 1, true),
+            x: sanitizeSlot(item.refs.x, 12, true),
           },
         });
         added++;
+      }
+      if (!added) {
+        window.APP?.toast('导入失败：文件中没有有效的方案');
+        return;
       }
       if (recipes.length > MAX_RECIPES) recipes.length = MAX_RECIPES;
       saveStore();

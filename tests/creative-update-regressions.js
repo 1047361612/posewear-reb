@@ -369,6 +369,15 @@ async function run() {
     });
     await page.waitForFunction(() => document.querySelectorAll('#rcpList .rcp-item').length === 2);
     assert.equal(await page.locator('#wbRecipeN').textContent(), '2');
+
+    // Empty / invalid recipe import should be rejected cleanly without corrupting store
+    await page.setInputFiles('#rcpImpF', {
+      name: 'empty.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{"recipes":[{"bad":1}]}', 'utf8'),
+    });
+    await page.waitForFunction(() => document.querySelector('#toast')?.textContent.includes('没有有效'));
+    assert.equal(await page.locator('#wbRecipeN').textContent(), '2');
     await page.keyboard.press('Escape');
     console.log('PASS Named Studio Recipes (save, persistence, keep-pose swap, full load, delete+undo, JSON import)');
 
@@ -408,17 +417,20 @@ async function run() {
     }
     console.log('PASS 5-language UI parity (en/ja/vi/tr) and preserved user recipe names');
 
-    // 6. Narrow mobile (320x568) + Dark theme overflow & layout check on new controls
+    // 6. Narrow mobile (320x568) + Dark theme overflow & compact HUD pruning check
     await page.setViewportSize({ width: 320, height: 568 });
     await page.evaluate(() => window.PoseWearTheme.select('dark'));
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+    await page.waitForFunction(() => document.querySelector('#wbPh0')?.dataset.layout === 'compact');
     const studioOverflow = await page.evaluate(() => ({
       scrollW: document.documentElement.scrollWidth,
       innerW: window.innerWidth,
       rcpRect: document.querySelector('#wbRecipesBtn').getBoundingClientRect().toJSON(),
+      hiddenSpatialTools: [...document.querySelectorAll('#wbCanvasTools [data-cv-act="tidy"], #wbCanvasTools [data-cv-act="fit"], #wbCanvasTools [data-cv-act="wires"]')].every(b => b.hidden),
     }));
     assert.ok(studioOverflow.scrollW <= studioOverflow.innerW + 1, 'Studio should not overflow horizontally at 320px: ' + JSON.stringify(studioOverflow));
     assert.ok(studioOverflow.rcpRect.right <= 321 && studioOverflow.rcpRect.left >= 0, '#wbRecipesBtn should stay within 320px viewport');
+    assert.ok(studioOverflow.hiddenSpatialTools, 'Desktop-only tidy/fit/wires canvas tools should be hidden in compact mobile layout');
 
     await page.locator('#wbRecipesBtn').click();
     await page.locator('#recipeBox').waitFor({ state: 'visible' });

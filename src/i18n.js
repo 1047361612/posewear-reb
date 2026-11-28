@@ -855,7 +855,7 @@
     "Qwen-Image 编辑": ["Qwen-Image Edit","Qwen-Image 編集","Qwen-Image Chỉnh sửa","Qwen-Image Düzenleme"],
     "Gemini 中转": ["Gemini Relay","Gemini 中継","Gemini Trung chuyển","Gemini Aktarıcı"],
     "本机网关": ["Local Gateway","ローカルゲートウェイ","Cổng cục bộ","Yerel Ağ Geçidi"],
-    "v1.5.0：工作台升级无限空间画布（拖拽缩放、可注入提示词的便签与语义连线），新增多图同屏对比、三阶明度与剪影检查、造型方案与最新生图模型。": ["v1.5.0: Upgraded Studio to an Infinite Spatial Canvas (drag, zoom, prompt-linked sticky notes & semantic wires), plus Side-by-Side Compare, 3-tone Notan & Silhouette check, Studio Recipes, and latest image models.","v1.5.0：スタジオを無限キャンバス化（ドラッグ・ズーム・プロンプト連動付箋・セマンティック配線）。最大4枚比較、3階調明度＆シルエット確認、レシピ保存、最新モデル対応も追加。","v1.5.0: Nâng cấp Studio thành Bảng vẽ Không gian Vô hạn (kéo thả, thu phóng, ghi chú nối prompt & dây dẫn ngữ nghĩa), thêm So sánh song song, kiểm tra sắc độ 3 bậc & bóng dáng, Công thức phối đồ và mô hình mới nhất.","v1.5.0: Stüdyo Sonsuz Uzamsal Tuvale yükseltildi (sürükleme, yakınlaştırma, istem bağlantılı yapışkan notlar ve semantik kablolar); Yan Yana Karşılaştırma, 3 ton Notan ve silüet kontrolü, Stüdyo Tarifleri ve en yeni modeller eklendi."],
+    "v1.5.1：工作台升级无限空间画布（拖拽缩放、可注入提示词的便签与语义连线），新增多图同屏对比、三阶明度与剪影检查、造型方案与最新生图模型。": ["v1.5.1: Upgraded Studio to an Infinite Spatial Canvas (drag, zoom, prompt-linked sticky notes & semantic wires), plus Side-by-Side Compare, 3-tone Notan & Silhouette check, Studio Recipes, and latest image models.","v1.5.1：スタジオを無限キャンバス化（ドラッグ・ズーム・プロンプト連動付箋・セマンティック配線）。最大4枚比較、3階調明度＆シルエット確認、レシピ保存、最新モデル対応も追加。","v1.5.1: Nâng cấp Studio thành Bảng vẽ Không gian Vô hạn (kéo thả, thu phóng, ghi chú nối prompt & dây dẫn ngữ nghĩa), thêm So sánh song song, kiểm tra sắc độ 3 bậc & bóng dáng, Công thức phối đồ và mô hình mới nhất.","v1.5.1: Stüdyo Sonsuz Uzamsal Tuvale yükseltildi (sürükleme, yakınlaştırma, istem bağlantılı yapışkan notlar ve semantik kablolar); Yan Yana Karşılaştırma, 3 ton Notan ve silüet kontrolü, Stüdyo Tarifleri ve en yeni modeller eklendi."],
     "画布工具": ["Canvas tools","キャンバスツール","Công cụ bảng vẽ","Tuval araçları"],
     "画布缩放与视图": ["Canvas zoom and view","キャンバスズームと表示","Thu phóng & góc nhìn","Tuval yakınlaştırma ve görünüm"],
     "在画布添加导演便签（双击空白处也可添加）": ["Add an art-direction sticky note (or double-click canvas)","アートディレクション付箋を追加（空白ダブルクリックでも追加）","Thêm ghi chú đạo diễn (hoặc nhấp đúp vùng trống)","Sanat yönetimi notu ekle (veya boş tuvale çift tıkla)"],
@@ -895,6 +895,8 @@
     "整理无限画布并适配视野": ["Tidy infinite canvas & fit view","無限キャンバスを整列して全体表示","Sắp xếp bảng vẽ vô hạn & vừa khung","Sonsuz tuvali düzenle ve görünüme sığdır"],
     "进入全屏专注画布": ["Enter Zen focus canvas","集中フルキャンバスに入る","Vào chế độ tập trung toàn bảng vẽ","Odak tam ekran tuvale gir"],
     "退出专注画布": ["Exit Zen focus canvas","集中フルキャンバスを終了","Thoát chế độ tập trung bảng vẽ","Odak tam ekran tuvalden çık"],
+    "下载成品": ["Download image","画像をダウンロード","Tải ảnh về","Görseli indir"],
+    "导入失败：文件中没有有效的方案": ["Import failed: no valid recipes found in file","読み込みに失敗しました：有効なレシピがありません","Nhập thất bại: không có công thức hợp lệ trong tệp","İçe aktarma başarısız: dosyada geçerli tarif bulunamadı"],
   };
 
   const formats = [
@@ -989,7 +991,7 @@
     for (const attr of attributes) {
       // Reference images can have filenames and user-authored labels as their alternative text.
       if (attr === 'alt' && !['wbAfter','wbBefore','tgViewImg'].includes(el.id)) continue;
-      if (attr === 'title' && el.matches('.card h3,#pkG button,.pick b,.cmp-card h4,.recipe-name')) continue;
+      if (attr === 'title' && el.matches('.card h3,#pkG button,.pick b,.cmp-card h4,.recipe-name,.board-card')) continue;
       if (attr === 'aria-label' && el.matches('.card .phk')) continue;
       const current = el.getAttribute(attr);
       if (current === null) continue;

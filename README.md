@@ -192,7 +192,7 @@ npm run test:offline
 npm test
 ```
 
-当前发布版本 **v1.5.0**（2026-11-28）· [查看全部更新日志](CHANGELOG.md)
+当前发布版本 **v1.5.1**（2026-11-28）· [查看全部更新日志](CHANGELOG.md)
 
 ---
 

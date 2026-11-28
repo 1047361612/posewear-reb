@@ -4413,6 +4413,15 @@ body.studio .top {
   margin-right: auto;
 }
 
+.canvas-head:has(#wbCanvasSwitch:not([hidden])) #wbCanvasTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .board-export-acts {
   display: inline-flex;
   align-items: center;
@@ -4953,6 +4962,7 @@ body.studio .top {
   max-height: 256px;
   object-fit: contain;
   border-radius: 11px;
+  cursor: pointer;
 }
 
 .cv-hub-wire {
@@ -5015,6 +5025,12 @@ body.studio .top {
   border: 1px solid var(--line2);
 }
 
+.cv-hub-acts .cv-hub-dl {
+  min-width: 28px;
+  padding: 6px;
+  justify-content: center;
+}
+
 .cv-out-node {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -5027,6 +5043,18 @@ body.studio .top {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  cursor: grab;
+  transition: box-shadow .18s var(--out), border-color .18s;
+}
+
+.cv-out-node:hover {
+  border-color: var(--tx2);
+}
+
+.cv-out-node.dragging {
+  cursor: grabbing;
+  z-index: 14;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, .2);
 }
 
 .cv-out-node img {
@@ -5036,6 +5064,7 @@ body.studio .top {
   object-fit: cover;
   border-radius: 9px;
   background: var(--sf);
+  cursor: pointer;
 }
 
 .cv-out-bar {
@@ -5055,6 +5084,13 @@ body.studio .top {
 .cv-out-bar .sm {
   padding: 3px 7px;
   font-size: 11px;
+}
+
+@media (hover: none) {
+  .board-card .cv-card-bar {
+    opacity: .92;
+    transform: none;
+  }
 }
 
 /* Floating Frosted-Glass Canvas HUDs */
@@ -5174,7 +5210,11 @@ body.studio .top {
   gap: 14px;
   height: auto;
   overflow: visible;
-  padding: 48px 12px 18px;
+  padding: 54px 12px 18px;
+}
+
+.reference-board[data-layout=compact]:has(#wbCanvasTools[hidden]) {
+  padding-top: 16px;
 }
 
 .reference-board[data-layout=compact] .cv-viewport,
@@ -5213,6 +5253,10 @@ body.studio .top {
   cursor: pointer;
 }
 
+.reference-board[data-layout=compact] .board-card .cv-card-bar {
+  display: none;
+}
+
 .reference-board[data-layout=compact] .cv-notes,
 .reference-board[data-layout=compact] .cv-outputs {
   display: flex;
@@ -5230,6 +5274,19 @@ body.studio .top {
   top: auto !important;
   transform: none !important;
   width: 100% !important;
+  cursor: default;
+}
+
+.reference-board[data-layout=compact] .cv-hub:not(.has-img) .cv-hub-body {
+  min-height: 92px;
+}
+
+.reference-board[data-layout=compact] .cv-hub:not(.has-img) .cv-hub-wire {
+  height: 76px !important;
+}
+
+.reference-board[data-layout=compact] .cv-hub:not(.has-img) .cv-hub-acts {
+  display: none;
 }
 
 .reference-board[data-layout=compact] .board-actions {
@@ -5239,9 +5296,9 @@ body.studio .top {
 
 .reference-board[data-layout=compact] .cv-hud-tl {
   top: 8px;
-  left: 8px;
-  right: 8px;
-  justify-content: center;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
 }
 
 /* Before/after comparison, busy & output controls */

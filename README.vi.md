@@ -192,7 +192,7 @@ npm run test:offline
 npm test
 ```
 
-Phiên bản hiện tại **v1.5.0** (2026-11-28) · [Xem toàn bộ nhật ký thay đổi](CHANGELOG.md)
+Phiên bản hiện tại **v1.5.1** (2026-11-28) · [Xem toàn bộ nhật ký thay đổi](CHANGELOG.md)
 
 ---
 

@@ -6,6 +6,11 @@
 
 ## 简体中文
 
+### 2026-11-28 · v1.5.1
+
+- **无限空间画布生产级打磨**：适配 macOS / 笔记本触控板平滑指数缩放、双指斜向平移与平板双指捏合缩放；新增 `ResizeObserver` 处理隐藏标签切入与视野重算；支持 360° 左右动态端口贝塞尔连线、成品迭代节点自由拖拽/点击对比与防重叠垂直间距、输出预览节点一键直下（`↓`）及实时状态联动（提示词/便签/生成中同步）；修复 `Space` 拖拽误触页面滚动与失焦卡滞，以及移动端紧凑模式精简冗余按钮。
+- **滤镜校准、安全校验与全站回归**：校准纯 SVG 剪影（`#pwSil`）与三阶明度块面（`#pwNotan3`）阈值，使浅色棚拍背景保持纯白而人物轮廓更锐利；加固造型方案 JSON 导入校验（2MB 体积上限、槽位字段清洗与空导入拦截）；修复卡片缩放手柄 DOM 语义与五语纯提示词方案翻译，全部 **23 项**离线与全站回归套件（含 `v12`–`v18`、`studio-regressions`、`studio-materials-regressions`）100% 全绿通过。
+
 ### 2026-11-28 · v1.5.0
 
 - **无限空间画布工作台（Infinite Spatial Canvas Studio）**：将中心参考画板全面升级为支持滚轮居中缩放（`35%–240%`）与自由平移的无限空间画布，动态点阵背景随视角跟随；支持自由拖拽排布与右下角缩放参考卡、卡片悬浮操作条（替换 / 切视角 / 画布镜像 / 移除）、**可注入提示词的导演便签**（支持双击空白处添加并一键切换 `↳ 提示词` 实时注入）、自动连接的**语义贝塞尔连线**、随画幅实时变化的**输出预览节点与成品回钉迭代**，以及一键整理（Tidy）、适配视野（`0`）与全屏专注画布（Zen Focus）模式；560px 以下移动端自动切换零溢出紧凑流式排版。
@@ -87,6 +92,11 @@
 
 ## English
 
+### 2026-11-28 · v1.5.1
+
+- **Infinite Spatial Canvas Production Polish**: added smooth Figma-style exponential wheel/pinch zoom, two-finger trackpad pan, and tablet two-finger touch pinch; added `ResizeObserver` for hidden-tab reveal resync; added 360° dynamic left/right Bézier port routing, draggable & clickable pinned output iterations with non-overlapping spacing, one-click Output Hub download (`↓`), and live Output Hub / Zen button state sync (`syncMeta`); prevented `Space`-pan page scroll / blur lock and pruned desktop-only HUD controls on sample & compact mobile views.
+- **Filter Calibration, Import Hardening & Full-Site QA**: calibrated `#pwSil` and `#pwNotan3` SVG thresholds so light studio backdrops remain crisp white while figures read as sharp silhouettes; hardened recipe JSON import with 2MB cap, strict slot sanitization, and empty-import rejection; fixed card resize handle DOM semantics (`<i class="cv-rsz">`) and 5-language prompt-only recipe labels — passing **23 / 23** offline & full-site suites (`v12`–`v18` + all studio regressions).
+
 ### 2026-11-28 · v1.5.0
 
 - **Infinite Spatial Canvas Studio**: upgraded the center reference board into a true pan-and-zoom infinite canvas (`35%–240%`, cursor-centered wheel zoom, dynamic dot-matrix parallax) with draggable/resizable reference cards, quick hover actions (replace / angle / canvas mirror / remove), **prompt-linked art-direction sticky notes** (double-click empty space to drop, live `↳ Prompt` injection), **semantic Bézier flow wires**, a live aspect-ratio **Output Preview Hub** with pinned result iterations, Auto-Arrange (Tidy), Fit to View (`0`), and **Zen Focus Canvas** mode — with automatic overflow-free compact flow below `560px`.
@@ -166,6 +176,11 @@
 <a id="ja"></a>
 
 ## 日本語
+
+### 2026-11-28 · v1.5.1
+
+- **無限空間キャンバスの本番品質ブラッシュアップ**：トラックパッド連続ズーム・二本指パン・タブレット二本指ピンチ対応、非表示タブ切替時の `ResizeObserver` 再同期、360° 左右ポート自動ルーティング、ドラッグ＆クリック可能な生成結果ノード（重複防止間隔）と出力ノード直ダウンロード（`↓`）、生成ボタン・ビジー状態のリアルタイム同期、`Space` パン時のスクロール防止およびモバイル／サンプル画面の不要 HUD 整理を実施。
+- **フィルター校正・JSON 安全検証・全 23 スイート合格**：`#pwSil`／`#pwNotan3` の閾値を校正し明るいスタジオ背景で人物シルエットを鮮明化；レシピ JSON 読込に 2MB 上限・スロット厳格サニタイズ・空ファイル拒否を追加；カードリサイズ要素の DOM 構造と 5 言語訳を修正し、オフライン＋全サイト **23 / 23 スイート**全合格を達成。
 
 ### 2026-11-28 · v1.5.0
 

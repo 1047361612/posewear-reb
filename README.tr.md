@@ -192,7 +192,7 @@ npm run test:offline
 npm test
 ```
 
-Güncel sürüm **v1.5.1** (2026-11-28) · [Tam değişiklik günlüğü](CHANGELOG.md)
+Güncel sürüm **v1.5.2** (2026-11-29) · [Tam değişiklik günlüğü](CHANGELOG.md)
 
 ---
 

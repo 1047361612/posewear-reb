@@ -6,6 +6,11 @@
 
 ## 简体中文
 
+### 2026-11-29 · v1.5.2
+
+- **工作台独立「发型 / 场景」素材区与本地上传**（感谢 [@Char1e5Chen](https://github.com/Char1e5Chen) 建议 #36）：在工作台左侧新增独立的发型与场景素材卡片（`#wbHair` / `#wbScene`），支持从图库选材及本地图片上传/拖拽上传（每类上限 2 张），自动接入无限空间画布、参考拼图导出与生成记录回存复用；新增规范图序（发型 → 场景 → 其他）与中英双语发型/场景专用提示词，补全五语词条与全量回归测试。
+- **本机引擎文档补全**（#23）：在 `docs/local-engines.md` 补充 AMD 780M + Vulkan 实测模型（`chilloutmix_NiPrunedFp16Fix.safetensors`）、ControlNet 深度图与线稿权重建议，以及「本机网关」快捷预设直连说明。
+
 ### 2026-11-28 · v1.5.1
 
 - **无限空间画布生产级打磨**：适配 macOS / 笔记本触控板平滑指数缩放、双指斜向平移与平板双指捏合缩放；新增 `ResizeObserver` 处理隐藏标签切入与视野重算；支持 360° 左右动态端口贝塞尔连线、成品迭代节点自由拖拽/点击对比与防重叠垂直间距、输出预览节点一键直下（`↓`）及实时状态联动（提示词/便签/生成中同步）；修复 `Space` 拖拽误触页面滚动与失焦卡滞，以及移动端紧凑模式精简冗余按钮。
@@ -92,6 +97,11 @@
 
 ## English
 
+### 2026-11-29 · v1.5.2
+
+- **Dedicated Hair & Scene Studio Sections with Local Upload** (thanks [@Char1e5Chen](https://github.com/Char1e5Chen) in #36): promoted Hairstyle (`#wbHair`) and Scene (`#wbScene`) into standalone Studio rail sections supporting both library picks and custom local image upload / drag-and-drop (up to 2 per slot), fully integrated with the Infinite Spatial Canvas, Reference Board PNG export, and IndexedDB history save/restore; added canonical ordering (hair → scene → others), dedicated bilingual hair/scene reference prompts, 5-language UI parity, and full regression coverage.
+- **Local Engine Docs Update** (#23): supplemented `docs/local-engines.md` with the exact AMD 780M + Vulkan benchmark checkpoint (`chilloutmix_NiPrunedFp16Fix.safetensors`), ControlNet Depth vs. line-art weight guidance, and the one-click Local Gateway custom relay setup.
+
 ### 2026-11-28 · v1.5.1
 
 - **Infinite Spatial Canvas Production Polish**: added smooth Figma-style exponential wheel/pinch zoom, two-finger trackpad pan, and tablet two-finger touch pinch; added `ResizeObserver` for hidden-tab reveal resync; added 360° dynamic left/right Bézier port routing, draggable & clickable pinned output iterations with non-overlapping spacing, one-click Output Hub download (`↓`), and live Output Hub / Zen button state sync (`syncMeta`); prevented `Space`-pan page scroll / blur lock and pruned desktop-only HUD controls on sample & compact mobile views.
@@ -176,6 +186,11 @@
 <a id="ja"></a>
 
 ## 日本語
+
+### 2026-11-29 · v1.5.2
+
+- **スタジオに独立した「髪型／背景」素材セクション＆ローカルアップロードを追加**（[@Char1e5Chen](https://github.com/Char1e5Chen) の提案 #36 に感謝）：スタジオ左欄に独立した髪型（`#wbHair`）・背景（`#wbScene`）セクションを追加し、素材集からの選択に加えてローカル画像のアップロード／ドラッグ＆ドロップ（各最大 2 枚）に対応。無限空間キャンバス・ボード PNG 書出・生成履歴の保存／再利用と完全連携し、正規の送信順（髪型 → 背景 → その他）および中英専用の髪型・背景プロンプト生成と 5 言語対応を実装。
+- **ローカルエンジン手順の拡充**（#23）：`docs/local-engines.md` に AMD 780M + Vulkan 実測モデル名（`chilloutmix_NiPrunedFp16Fix.safetensors`）、ControlNet 深度／線画ウェイトの目安、およびワンクリック「ローカルゲートウェイ」接続手順を追記。
 
 ### 2026-11-28 · v1.5.1
 

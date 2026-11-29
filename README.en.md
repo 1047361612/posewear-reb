@@ -192,7 +192,7 @@ npm run test:offline
 npm test
 ```
 
-Current release **v1.5.1** (2026-11-28) · [Full changelog](CHANGELOG.md)
+Current release **v1.5.2** (2026-11-29) · [Full changelog](CHANGELOG.md)
 
 ---
 

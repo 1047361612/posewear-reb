@@ -3839,6 +3839,7 @@ body.studio .top {
 }
 
 .primary-materials,
+.styling-materials,
 .material-extras,
 .prompt-panel {
   background: var(--bg2);
@@ -3846,11 +3847,13 @@ body.studio .top {
   border-radius: 18px;
 }
 
-.primary-materials {
+.primary-materials,
+.styling-materials {
   padding-inline: 15px;
 }
 
-.primary-materials .step {
+.primary-materials .step,
+.styling-materials .step {
   padding: 13px 0 15px;
   border: 0;
   border-radius: 0;
@@ -3858,7 +3861,8 @@ body.studio .top {
   background: transparent;
 }
 
-.primary-materials .step + .step {
+.primary-materials .step + .step,
+.styling-materials .step + .step {
   border-top: 1px solid var(--line);
 }
 
@@ -3988,7 +3992,9 @@ body.studio .top {
   background: var(--acs);
 }
 
-.garment-step.over {
+.garment-step.over,
+.hair-step.over,
+.scene-step.over {
   background: var(--acs);
   border-radius: 10px;
 }
@@ -4007,7 +4013,8 @@ body.studio .top {
   gap: 6px;
 }
 
-.primary-materials .empty0 {
+.primary-materials .empty0,
+.styling-materials .empty0 {
   width: 100%;
   display: flex;
   align-items: center;
@@ -4023,19 +4030,22 @@ body.studio .top {
   white-space: normal;
 }
 
-.primary-materials .empty0 > span {
+.primary-materials .empty0 > span,
+.styling-materials .empty0 > span {
   flex: 1;
   min-width: 0;
 }
 
-.primary-materials .empty0 b {
+.primary-materials .empty0 b,
+.styling-materials .empty0 b {
   display: block;
   font-size: 13px;
   font-weight: 500;
   color: inherit;
 }
 
-.primary-materials .empty0 small {
+.primary-materials .empty0 small,
+.styling-materials .empty0 small {
   display: block;
   font-size: 11.5px;
   color: var(--mu);
@@ -4043,7 +4053,8 @@ body.studio .top {
   margin-top: 1px;
 }
 
-.primary-materials .empty0::after {
+.primary-materials .empty0::after,
+.styling-materials .empty0::after {
   content: "+";
   flex: none;
   display: grid;
@@ -4058,13 +4069,15 @@ body.studio .top {
   line-height: 1;
 }
 
-.primary-materials .empty0:is(:hover, :focus-visible) {
+.primary-materials .empty0:is(:hover, :focus-visible),
+.styling-materials .empty0:is(:hover, :focus-visible) {
   border-color: var(--line2);
   background: var(--sf2);
   color: var(--tx);
 }
 
-.primary-materials .empty0:hover::after {
+.primary-materials .empty0:hover::after,
+.styling-materials .empty0:hover::after {
   color: var(--ac2);
 }
 
@@ -8267,8 +8280,8 @@ a.hlb-ref:hover {
   .st-r { order: 0; }
   .st-c:has(#wbCmp:not([hidden]), #wbBusy:not([hidden]), #wbErr:not([hidden])) { order: -3; min-height: 0; }
   .sh { min-width: 0; flex-wrap: wrap; row-gap: 4px; }
-  .primary-materials { padding-inline: 13px; }
-  .primary-materials .step { padding-block: 9px 12px; }
+  .primary-materials, .styling-materials { padding-inline: 13px; }
+  .primary-materials .step, .styling-materials .step { padding-block: 9px 12px; }
   .material-extras { padding-inline: 13px; }
   .st-l .lnk, .other-types button, .pk-types button { min-height: 40px; }
   .st-l .pick .rmx { width: 36px; height: 36px; }

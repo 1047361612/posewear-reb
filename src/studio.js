@@ -217,6 +217,10 @@
   const isGen = () => W.mode === 'gen';
   const hasPerson = () => W.persons.length > 0;
   const allSelectedCount = () => W.persons.length + W.garments.length + W.poses.length + W.exprs.length + W.extraRefs.length;
+  const refType = ref => ref?.type || A.ITEMS[ref?.k]?.type || 'other';
+  const extraRank = ref => ({ hair: 0, scene: 1 }[refType(ref)] ?? 2);
+  const orderedExtraRefs = refs => [...(refs || [])].sort((a, b) => extraRank(a) - extraRank(b));
+  const HAIR_SCENE_LIMIT = 2;
 
   // ---------- Prompt Composition ----------
   // Line art and depth maps represent the same pose only when sharing the same camera angle.
@@ -311,11 +315,24 @@
     const poseNumbers = new Map(ps.map(ref => [ref, rangeLabel(1)]));
     const rE = rangeLabel(E);
 
-    const materials = state.extraRefs.map(ref => {
-      const it = A.ITEMS[ref.k];
-      const role = MATERIAL_ROLES[it.type][en ? 1 : 0];
-      const desc = A.prompt({ ...it, ai: ref.ai ?? it.ai }, state.pl);
-      return en ? `${role} (${rangeLabel(1)}): ${desc}` : `${role}（${rangeLabel(1)}）：${desc}`;
+    const orderedExtras = orderedExtraRefs(state.extraRefs);
+    const materials = orderedExtras.map(ref => {
+      const it = ref.k ? A.ITEMS[ref.k] : null;
+      const type = refType(ref);
+      const image = rangeLabel(1);
+      const desc = it ? A.prompt({ ...it, ai: ref.ai ?? it.ai }, state.pl) : '';
+      if (type === 'hair') {
+        return en
+          ? `Hairstyle: use ${image} as the hairstyle reference${desc ? ` (${desc})` : ''}. Recreate its shape, length, parting, bangs, texture and color; apply it naturally. Change only the hair, preserving the subject's face, identity, expression and all other features.`
+          : `发型：按${image}作为发型参考${desc ? `（${desc}）` : ''}，准确还原发型轮廓、长度、分缝、刘海、质感与颜色，并自然地呈现在人物头上。只改变发型，保留人物面部、身份、表情及其他特征。`;
+      }
+      if (type === 'scene') {
+        return en
+          ? `Scene: use ${image} as the environment reference${desc ? ` (${desc})` : ''}. Recreate its setting, background, spatial layout, palette and lighting. Preserve the subject, outfit, hairstyle and pose.`
+          : `场景：按${image}作为环境参考${desc ? `（${desc}）` : ''}，还原其环境、背景、空间布局、色调与光线。保留人物、服装、发型与姿势。`;
+      }
+      const role = (MATERIAL_ROLES[type] || ['参考素材', 'Reference'])[en ? 1 : 0];
+      return en ? `${role} (${image}): ${desc}` : `${role}（${image}）：${desc}`;
     });
 
     if (!(P || G || np || E)) {
@@ -329,8 +346,8 @@
     }
 
     const tryon = P && G && state.mode === 'tryon';
-    const keepBackground = tryon && state.keepBg && !state.extraRefs.some(ref => ['scene', 'light'].includes(A.ITEMS[ref.k].type));
-    const hasHairRef = state.extraRefs.some(ref => A.ITEMS[ref.k].type === 'hair');
+    const keepBackground = tryon && state.keepBg && !orderedExtras.some(ref => ['scene', 'light'].includes(refType(ref)));
+    const hasHairRef = orderedExtras.some(ref => refType(ref) === 'hair');
     const lines = [];
 
     if (en) {
@@ -400,13 +417,14 @@
 
   // ---------- Board & Slot Rendering ----------
   const typeButton = (type, attr) => `<button type="button" ${attr}="${type}">${boardLabels[type]}</button>`;
-  $('#wbOtherTypes').innerHTML = otherTypes.map(type => typeButton(type, 'data-pick')).join('');
+  const extraAccordionTypes = otherTypes.filter(type => type !== 'hair' && type !== 'scene');
+  $('#wbOtherTypes').innerHTML = extraAccordionTypes.map(type => typeButton(type, 'data-pick')).join('');
 
   const thumbnail = (ref, it) => ref.url || (it.angles ? A.ath(it.angles[ref.ai ?? it.ai].t) : A.thumb(it));
 
   function pickRow(ref, slot, index) {
-    const it = A.ITEMS[ref.k];
-    const type = it?.type || slot;
+    const it = ref.k ? A.ITEMS[ref.k] : null;
+    const type = it?.type || ref.type || slot;
     const name = it ? A.title(it) : ref.name || '自定义图片';
     const angle = it?.angles?.[ref.ai ?? it.ai];
     const sub = it ? `<span>${boardLabels[type]}</span> · ${esc(it.no || it.id)}` : '本地上传';
@@ -416,20 +434,41 @@
     return `<div class="pick ${slot}" data-type="${type}"><img src="${esc(thumbnail(ref, it))}" alt=""${it?.ref ? ` referrerpolicy="${esc(it.ref)}"` : ''}><div><b>${esc(name)}</b><small>${sub}</small></div>${views}<button type="button" class="rmx" data-rm="${slot}" data-i="${index}" aria-label="移除" title="移除">×</button></div>`;
   }
 
+  function renderHairScene() {
+    for (const [type, id, emptyLabel] of [
+      ['hair', '#wbHair', '选择发型'],
+      ['scene', '#wbScene', '选择场景'],
+    ]) {
+      const box = $(id);
+      if (!box) continue;
+      const rows = W.extraRefs
+        .map((ref, realIdx) => (refType(ref) === type ? pickRow(ref, 'other', realIdx) : ''))
+        .filter(Boolean);
+      box.innerHTML = rows.length
+        ? rows.join('')
+        : `<button class="empty0" data-pick="${type}"><span><b>${emptyLabel}</b></span></button>`;
+    }
+  }
+
   function renderOther() {
-    const refs = [...W.exprs, ...W.extraRefs];
+    const otherEntries = W.extraRefs
+      .map((ref, realIdx) => ({ ref, realIdx }))
+      .filter(({ ref }) => !['hair', 'scene'].includes(refType(ref)));
+    const refs = [...W.exprs, ...otherEntries.map(x => x.ref)];
     $('#wbOtherPreview').innerHTML = refs
       .slice(0, 3)
       .map(ref => {
-        const it = A.ITEMS[ref.k];
-        return `<img data-type="${it.type}" src="${esc(thumbnail(ref, it))}" alt="" title="${esc(A.title(it))}"${it.ref ? ` referrerpolicy="${esc(it.ref)}"` : ''}>`;
+        const it = ref.k ? A.ITEMS[ref.k] : null;
+        const type = refType(ref);
+        const title = it ? A.title(it) : ref.name || '自定义图片';
+        return `<img data-type="${type}" src="${esc(thumbnail(ref, it))}" alt="" title="${esc(title)}"${it?.ref ? ` referrerpolicy="${esc(it.ref)}"` : ''}>`;
       })
       .join('');
     const count = $('#wbOtherCount');
     count.hidden = !refs.length;
     count.textContent = refs.length || '';
     $('#wbEx').innerHTML = W.exprs.map((ref, i) => pickRow(ref, 'expr', i)).join('');
-    $('#wbOtherRefs').innerHTML = W.extraRefs.map((ref, i) => pickRow(ref, 'other', i)).join('');
+    $('#wbOtherRefs').innerHTML = otherEntries.map(({ ref, realIdx }) => pickRow(ref, 'other', realIdx)).join('');
   }
 
   let exampleRefs = [];
@@ -471,7 +510,7 @@
       ...W.garments.map(ref => ['costume', ref]),
       ...W.poses.map(ref => ['pose', ref]),
       ...W.exprs.map(ref => ['expr', ref]),
-      ...W.extraRefs.map(ref => [A.ITEMS[ref.k]?.type || 'other', ref]),
+      ...orderedExtraRefs(W.extraRefs).map(ref => [refType(ref), ref]),
     ];
   }
 
@@ -483,12 +522,12 @@
           ...W.garments.map((ref, i) => ({ slot: 'costume', slotIdx: i, type: 'costume', ref })),
           ...W.poses.map((ref, i) => ({ slot: 'pose', slotIdx: i, type: 'pose', ref })),
           ...W.exprs.map((ref, i) => ({ slot: 'expr', slotIdx: i, type: 'expr', ref })),
-          ...W.extraRefs.map((ref, i) => ({ slot: 'other', slotIdx: i, type: A.ITEMS[ref.k]?.type || 'other', ref })),
+          ...W.extraRefs.map((ref, i) => ({ slot: 'other', slotIdx: i, type: refType(ref), ref })),
         ];
     const seen = new Map();
     return raw.map(({ slot, slotIdx, type, ref }) => {
-      const item = A.ITEMS[ref.k];
-      const material = item?.type || type;
+      const item = ref.k ? A.ITEMS[ref.k] : null;
+      const material = item?.type || ref.type || type;
       const baseId = `${slot}:${ref.k || ref.url || slotIdx}`;
       const dup = seen.get(baseId) || 0;
       seen.set(baseId, dup + 1);
@@ -502,7 +541,7 @@
         ref,
         item,
         src: thumbnail(ref, item),
-        label: item ? A.title(item) : ref.name || boardLabels[type],
+        label: item ? A.title(item) : ref.name || boardLabels[material] || boardLabels[type],
         angle: !example && item?.angles?.[ref.ai ?? item.ai]?.zh,
         roleLabel: boardLabels[material] || boardLabels[type] || '',
       };
@@ -720,6 +759,7 @@
   const nJobs = () => (W.bm === 'each' ? Math.max(1, poseGroups(W.poses).length) : 1) * (+$('#wbN').value || 1);
 
   function render() {
+    W.extraRefs = orderedExtraRefs(W.extraRefs);
     if (autoMode) W.mode = hasPerson() && W.garments.length ? 'tryon' : 'gen';
     const G = isGen();
     $$('[data-mode]').forEach(b => {
@@ -741,6 +781,7 @@
     $('#wbPo').innerHTML = W.poses.length
       ? W.poses.map((p, i) => pickRow(p, 'pose', i)).join('')
       : '<button class="empty0" data-pick="pose"><span><b>选择姿势</b></span></button>';
+    renderHairScene();
     renderOther();
 
     if ($('#wbClearAll')) $('#wbClearAll').hidden = !allSelectedCount();
@@ -758,11 +799,14 @@
     $('#wbDot2').className = 'dot' + (ok ? ' on' : '');
     $('#wbProv2').textContent = ok ? PROV[cfg.prov].name : '未配置 API';
 
-    const sizes = [W.persons.length, W.garments.length, W.poses.length];
-    for (const step of $$('.primary-materials .step')) {
-      const size = sizes[Number(step.dataset.s) - 1];
+    const hairCount = W.extraRefs.filter(r => refType(r) === 'hair').length;
+    const sceneCount = W.extraRefs.filter(r => refType(r) === 'scene').length;
+    const sizes = [W.persons.length, W.garments.length, W.poses.length, hairCount, sceneCount];
+    for (const step of $$('.primary-materials .step, .styling-materials .step')) {
+      const size = sizes[Number(step.dataset.s) - 1] || 0;
       step.classList.toggle('done', size > 0);
-      step.querySelector('.pick-more').hidden = !size || (step.dataset.s === '1' && size >= 3);
+      const moreBtn = step.querySelector('.pick-more');
+      if (moreBtn) moreBtn.hidden = !size || (step.dataset.s === '1' && size >= 3);
     }
 
     const jobs = nJobs();
@@ -775,7 +819,7 @@
       g: W.garments.filter(g => g.kind === 'lib').map(g => (g.ai == null ? g.k : [g.k, g.ai])),
       p: W.poses.map(p => [p.k, p.ai]),
       e: W.exprs.map(e => [e.k, e.ai]),
-      x: W.extraRefs.map(x => [x.k, x.ai]),
+      x: W.extraRefs.filter(x => x.kind !== 'file' && x.k).map(x => [x.k, x.ai]),
     });
     reprompt();
   }
@@ -832,6 +876,29 @@
     render();
   }
 
+  async function addExtraFiles(fileList, type) {
+    const files = [...fileList].filter(f => /^image\//.test(f.type));
+    if (!files.length) return toast('请选择图片文件');
+    const limitMsg = type === 'hair' ? '最多 2 张发型参考图' : '最多 2 张场景参考图';
+    const failMsg = type === 'hair' ? '无法读取发型图' : '无法读取场景图';
+    for (const file of files) {
+      if (W.extraRefs.filter(r => refType(r) === type).length >= HAIR_SCENE_LIMIT) {
+        toast(limitMsg);
+        break;
+      }
+      const url = URL.createObjectURL(file);
+      try {
+        const result = await toJpeg(url, 1280);
+        W.extraRefs.push(fileItem(result.blob, file.name, type));
+      } catch {
+        toast(failMsg);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    render();
+  }
+
   const bindDrop = (el, fn) => {
     if (!el) return;
     ['dragenter', 'dragover'].forEach(evt => el.addEventListener(evt, e => { e.preventDefault(); el.classList.add('over'); }));
@@ -840,9 +907,13 @@
   };
   bindDrop($('.person-step'), addPersons);
   bindDrop($('.garment-step'), addGarmentFiles);
+  bindDrop($('.hair-step'), files => addExtraFiles(files, 'hair'));
+  bindDrop($('.scene-step'), files => addExtraFiles(files, 'scene'));
 
   $('#wbFile').onchange = e => { addPersons(e.target.files); e.target.value = ''; };
   $('#wbGFile').onchange = e => { addGarmentFiles(e.target.files); e.target.value = ''; };
+  if ($('#wbHairFile')) $('#wbHairFile').onchange = e => { addExtraFiles(e.target.files, 'hair'); e.target.value = ''; };
+  if ($('#wbSceneFile')) $('#wbSceneFile').onchange = e => { addExtraFiles(e.target.files, 'scene'); e.target.value = ''; };
   for (const label of $$('.upload-link')) {
     label.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -944,7 +1015,7 @@
       ...(inputs.garments || []),
       ...(inputs.poses || []),
       ...(inputs.exprs || []),
-      ...(inputs.extraRefs || []),
+      ...orderedExtraRefs(inputs.extraRefs),
     ];
     return selected.map((r, i) => {
       const it = r.k ? A.ITEMS[r.k] : null;
@@ -999,9 +1070,11 @@
       const it = e.k && A.ITEMS[e.k];
       if (it) parts.push(it.en);
     }
-    for (const x of W.extraRefs) {
+    for (const x of orderedExtraRefs(W.extraRefs)) {
       const it = x.k && A.ITEMS[x.k];
       if (it) parts.push(A.prompt({ ...it, ai: x.ai ?? it.ai }, 'en'));
+      else if (refType(x) === 'hair') parts.push('custom hairstyle from reference image');
+      else if (refType(x) === 'scene') parts.push('custom environment and lighting from reference image');
     }
     if (shotEntry[0]) parts.push(shotEntry[0]);
     if (style[2]) parts.push(style[2]);
@@ -1030,7 +1103,7 @@
       ...(inputs.garments || []),
       ...(inputs.poses || []),
       ...(inputs.exprs || []),
-      ...(inputs.extraRefs || []),
+      ...orderedExtraRefs(inputs.extraRefs),
     ];
     const known = selected.filter(r => r.k);
     const copyCurrent = () => {
@@ -1341,6 +1414,8 @@
         }
       } else if (garmentTypes.includes(pkType) && refs.length >= 2) {
         return toast('最多 2 张服装参考图');
+      } else if ((pkType === 'hair' || pkType === 'scene') && refs.filter(r => refType(r) === pkType).length >= HAIR_SCENE_LIMIT) {
+        return toast(pkType === 'hair' ? '最多 2 张发型参考图' : '最多 2 张场景参考图');
       } else {
         refs.push(libItem(item));
       }
@@ -1696,7 +1771,7 @@
       persons,
       garments,
       exprs,
-      extraRefs: state.extraRefs.map(ref => ({ ...ref })),
+      extraRefs: orderedExtraRefs(state.extraRefs).map(ref => ({ ...ref })),
       mode,
       ar,
       lang: state.pl,
@@ -1711,7 +1786,7 @@
       garments: batch.garments.map(g => (g.kind === 'file' ? { name: g.name, blob: g.blob } : ref(g))),
       poses: job.set.map(ref),
       exprs: batch.exprs.map(ref),
-      extraRefs: batch.extraRefs.map(ref),
+      extraRefs: batch.extraRefs.map(x => (x.kind === 'file' ? { kind: 'file', type: x.type, name: x.name, blob: x.blob } : ref(x))),
       ar: batch.ar,
       lang: batch.lang,
       bm: batch.bm,
@@ -2132,7 +2207,7 @@
 
   // ---------- Public Studio Integration API ----------
   const libItem = ref => ({ kind: 'lib', k: ref.k, ai: ref.ai ?? A.ITEMS[ref.k]?.ai });
-  const fileItem = (blob, name) => ({ kind: 'file', blob, name, url: URL.createObjectURL(blob) });
+  const fileItem = (blob, name, type) => ({ kind: 'file', ...(type ? { type } : {}), blob, name, url: URL.createObjectURL(blob) });
 
   function groupLibraryRefs(refs) {
     const groups = { portrait: [], garment: [], pose: [], expr: [], extra: [] };
@@ -2303,9 +2378,12 @@
           ? [libItem(g)]
           : []
     );
+    const extraUploads = (inputs?.extraRefs || [])
+      .filter(x => x.blob)
+      .map(x => fileItem(x.blob, x.name, x.type));
     W.poses = groups.pose;
     W.exprs = groups.expr;
-    W.extraRefs = groups.extra;
+    W.extraRefs = orderedExtraRefs([...groups.extra, ...extraUploads]);
     W.persons = groups.portrait.map(libPortrait);
 
     const savedPeople = inputs?.persons || (r.before ? [{}] : []);
@@ -2356,13 +2434,13 @@
       extra: $('#wbExtra').value.trim(),
       neg: ($('#wbNeg')?.value || '').trim(),
       prompt: W.dirty ? $('#wbPrompt').value : null,
-      hasLocalUploads: W.persons.some(p => !p.k) || W.garments.some(g => g.kind !== 'lib'),
+      hasLocalUploads: W.persons.some(p => !p.k) || W.garments.some(g => g.kind !== 'lib') || W.extraRefs.some(x => x.kind === 'file'),
       refs: {
         r: W.persons.filter(p => p.k).map(p => p.k),
         g: W.garments.filter(g => g.kind === 'lib').map(g => (g.ai == null ? g.k : [g.k, g.ai])),
         p: W.poses.map(p => [p.k, p.ai]),
         e: W.exprs.map(e => [e.k, e.ai]),
-        x: W.extraRefs.map(x => [x.k, x.ai]),
+        x: W.extraRefs.filter(x => x.kind !== 'file' && x.k).map(x => [x.k, x.ai]),
       },
     };
   }

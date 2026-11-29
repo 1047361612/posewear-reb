@@ -897,6 +897,16 @@
     "退出专注画布": ["Exit Zen focus canvas","集中フルキャンバスを終了","Thoát chế độ tập trung bảng vẽ","Odak tam ekran tuvalden çık"],
     "下载成品": ["Download image","画像をダウンロード","Tải ảnh về","Görseli indir"],
     "导入失败：文件中没有有效的方案": ["Import failed: no valid recipes found in file","読み込みに失敗しました：有効なレシピがありません","Nhập thất bại: không có công thức hợp lệ trong tệp","İçe aktarma başarısız: dosyada geçerli tarif bulunamadı"],
+    "选择发型": ["Choose a hairstyle","髪型を選ぶ","Chọn kiểu tóc","Saç stili seç"],
+    "选择场景": ["Choose a scene","背景を選ぶ","Chọn bối cảnh","Sahne seç"],
+    "从发型库选": ["From hair library","髪型集から選ぶ","Chọn từ thư viện tóc","Saç kitaplığından seç"],
+    "从场景库选": ["From scene library","背景集から選ぶ","Chọn từ thư viện bối cảnh","Sahne kitaplığından seç"],
+    "上传发型图": ["Upload a hairstyle photo","髪型画像をアップロード","Tải ảnh kiểu tóc","Saç stili görseli yükle"],
+    "上传场景图": ["Upload a scene photo","背景画像をアップロード","Tải ảnh bối cảnh","Sahne görseli yükle"],
+    "最多 2 张发型参考图": ["Choose up to 2 hairstyle reference images","髪型の参考画像は最大2枚です","Chọn tối đa 2 ảnh tham chiếu kiểu tóc","En fazla 2 saç stili referans görseli seçin"],
+    "最多 2 张场景参考图": ["Choose up to 2 scene reference images","背景の参考画像は最大2枚です","Chọn tối đa 2 ảnh tham chiếu bối cảnh","En fazla 2 sahne referans görseli seçin"],
+    "无法读取发型图": ["Could not read hairstyle image","髪型画像を読み込めませんでした","Không đọc được ảnh kiểu tóc","Saç stili görseli okunamadı"],
+    "无法读取场景图": ["Could not read scene image","背景画像を読み込めませんでした","Không đọc được ảnh bối cảnh","Sahne görseli okunamadı"],
   };
 
   const formats = [

@@ -302,6 +302,49 @@ async function run() {
     assert.ok(await page.locator('#wbZenBar').isHidden());
     console.log('PASS Infinite Spatial Canvas (drag, zoom, wires, output hub, prompt-linked sticky notes, Zen Focus)');
 
+    // 3c. Independent Hair & Scene Studio sections + custom local image uploads (Issue #36)
+    const samplePng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAE0lEQVR42mP8z8BQz0AEYBxVSF8FAP8EAwX1o0K2AAAAAElFTkSuQmCC',
+      'base64'
+    );
+    assert.ok(await page.locator('#wbHair .empty0').isVisible(), 'Hair section should be visible directly in Studio rail');
+    assert.ok(await page.locator('#wbScene .empty0').isVisible(), 'Scene section should be visible directly in Studio rail');
+
+    // Upload scene FIRST, then upload hair SECOND -> canonical order must put hair BEFORE scene!
+    await page.setInputFiles('#wbSceneFile', { name: 'sunset-cafe.png', mimeType: 'image/png', buffer: samplePng });
+    await page.locator('#wbScene .pick[data-type=scene]').waitFor({ state: 'visible' });
+    await page.setInputFiles('#wbHairFile', { name: 'silver-wolfcut.png', mimeType: 'image/png', buffer: samplePng });
+    await page.locator('#wbHair .pick[data-type=hair]').waitFor({ state: 'visible' });
+
+    const hsTypes = await page.locator('#wbBoardCards .board-card').evaluateAll(els => els.map(el => el.dataset.type));
+    const hairIdx = hsTypes.indexOf('hair');
+    const sceneIdx = hsTypes.indexOf('scene');
+    assert.ok(hairIdx >= 0 && sceneIdx > hairIdx, `Uploaded hair should precede scene on canvas: ${JSON.stringify(hsTypes)}`);
+
+    // Dedicated EN prompts for uploaded hair & scene + keep-original-hairstyle suppressed
+    const enPrompt = await page.locator('#wbPrompt').inputValue();
+    assert.match(enPrompt, /Hairstyle: use image \d+ as the hairstyle reference\. Recreate its shape, length, parting, bangs, texture and color/i);
+    assert.match(enPrompt, /Scene: use image \d+ as the environment reference\. Recreate its setting, background, spatial layout, palette and lighting/i);
+    assert.doesNotMatch(enPrompt, /Preserve their face, identity, hairstyle,/i, 'Hair ref must omit keep-original-hairstyle clause');
+
+    // Switch prompt language to ZH and verify dedicated Chinese hair & scene prompts
+    await page.locator('#studio [data-pl=zh]').click();
+    const zhPrompt = await page.locator('#wbPrompt').inputValue();
+    assert.match(zhPrompt, /发型：按第 \d+ 张作为发型参考，准确还原发型轮廓、长度、分缝、刘海、质感与颜色/);
+    assert.match(zhPrompt, /场景：按第 \d+ 张作为环境参考，还原其环境、背景、空间布局、色调与光线/);
+    await page.locator('#studio [data-pl=en]').click();
+
+    // Ensure localStorage.wbSel never stores null keys for uploaded hair/scene
+    const savedExtraKeys = await page.evaluate(() => JSON.parse(localStorage.wbSel || '{}').x || []);
+    assert.ok(savedExtraKeys.every(entry => typeof entry[0] === 'string' && entry[0].length > 0), 'wbSel.x must exclude local file uploads');
+
+    // Remove uploaded hair & scene cleanly via their section remove buttons
+    await page.locator('#wbHair [data-rm=other]').click();
+    await page.locator('#wbScene [data-rm=other]').click();
+    assert.equal(await page.locator('#wbHair .pick').count(), 0);
+    assert.equal(await page.locator('#wbScene .pick').count(), 0);
+    console.log('PASS Independent Hair & Scene sections (custom uploads, canonical order, EN/ZH prompts, removal, persistence safety)');
+
     // 4. Named Character & Scene Recipes (Save, Persist, Keep-Current-Pose Swap, Full Load, Delete+Undo, JSON Import)
     const savedPoseKey = await page.evaluate(() => WB._W.poses[0]?.k);
     assert.ok(savedPoseKey, 'Studio should have a pose selected from example');

@@ -138,13 +138,12 @@ async function run() {
     await other.locator('summary').click();
     await other.locator('[data-type=prop] select').selectOption('1');
     assert.ok((await copied(page.locator('#wbCopyP'))).includes(site+'t/i/side.webp'));
-    await other.locator('[data-pick=scene]').click();
+    await page.locator('#wbScene .empty0').click();
     await page.locator('#pkG [data-k="s:room"]').click();
     await page.locator('#pkDone').click();
-    assert.deepEqual(await page.locator('#wbBoardCards .board-card').evaluateAll(els=>els.map(el=>el.dataset.type)),['prop','scene']);
+    assert.deepEqual(await page.locator('#wbBoardCards .board-card').evaluateAll(els=>els.map(el=>el.dataset.type)),['scene','prop']);
     await page.reload();
-    await other.locator('summary').click();
-    await other.locator('.pick[data-type=scene] [data-rm]').click();
+    await page.locator('#wbScene .pick[data-type=scene] [data-rm]').click();
     assert.ok((await copied(page.locator('#wbCopyP'))).includes(site+'t/i/side.webp'));
     assert.doesNotMatch(await clipboard(),/s\/m\/room\.webp/);
 
